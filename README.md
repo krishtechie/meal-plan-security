@@ -1,13 +1,27 @@
 # Meal Planner Security Hardening
 
-A real web app I built and use daily, a household meal, check-in and workout planner with a small PHP API and SQLite on shared hosting, used as a hands-on security project. Version 1 worked but was written for function, not defence. This repo documents taking it from an unhardened baseline to a reasonably secure deployment, one change at a time, with evidence.
+A real web app I built and use daily: a household meal, check-in and workout planner, a small PHP API and SQLite on shared hosting, used as a hands-on security project. Version 1 worked but was written for function, not defence. This repo documents taking it from an unhardened baseline to a reasonably secure multi-household deployment, one change at a time, with evidence, and then keeping it that way while the product grew (v18 at the time of writing, 117 commits).
 
-Live instance: private. The code is public; the people, targets and data are not.
+Live instance: invitation only. The code is public; the people, targets and data are not.
+
+## Contents
+
+- [What's here](#whats-here)
+- [The app](#the-app)
+- [Architecture](#architecture)
+- [Threat model](#threat-model)
+- [Fixes, in order](#fixes-in-order)
+- [Results](#results)
+- [How it is tested](#how-it-is-tested)
+- [Run it for your own household](#run-it-for-your-own-household)
+- [Status](#status)
 
 ## What's here
 
 - `index.html`, `app.js`, `app.css`, `sw.js`, `api.php`, `db.php`, `mail.php`, `.htaccess`, `manifest.json`, `fonts/`, `splash/`, icons: the application
 - `setup.php`: first-run page. Creates `config.php`, the SQLite database and the first account (or upgrades a v15 install), then deletes itself
+- `backup.php`: nightly backup, command line only (cron). Consistent SQLite copy, integrity check, gzip, rotation
+- `.well-known/security.txt`: RFC 9116 contact for vulnerability reports
 - `config.example.php`: structure of the server config for a manual install. The real `config.php` holds the password hash and the data path and is never committed
 - `data/.htaccess`: blocks web access to the data folder. The data files themselves are git-ignored
 - `reports/`: OWASP ZAP and securityheaders.com results, before and after each phase. Embedded response bodies have been removed from the HTML reports because they contained application source (see fix 9)
@@ -17,16 +31,58 @@ Live instance: private. The code is public; the people, targets and data are not
 
 ## The app
 
-- Front end: HTML, vanilla JS, self-hosted fonts, installable PWA with service worker, offline shell, iOS splash screens, light and dark theme
-- Back end: `api.php` over SQLite (`db.php`). Accounts (e-mail + bcrypt password), households, one JSON document per person with revision-checked merges so two phones never overwrite each other, session tokens, e-mail tokens for verify, reset and invite
-- Auth (v16): sign up or sign in by e-mail and password; the password is sent once to `a=login` and a 256-bit session token does the rest. Forgot-password and invite links are one-time tokens that expire
-- Households: the first account owns a household and invites family by e-mail (up to 8). The owner can see and edit everyone's logs and profiles; members only their own. Every data request is checked against the caller's household
-- Account (v16.3): profile photo stored in the database and served only to household members, name and e-mail changes (new address confirmed by link), password change that signs out other devices. Admins get a security view built from the audit log: failed sign-ins, lockouts, bad tokens and invite links by IP, plus a households overview with no household data
-- Front door (v16.2): a landing page when signed out, a demo household kept only in the browser, and a privacy page. Sign-up is by invitation: admins listed in `ADMIN_EMAILS` create one-use links from Settings; each creates a separate household the admin cannot read
-- Onboarding (v16.1): five short steps on first sign-in (body stats, goal and pace, how you eat, cuisines) compute calorie and protein targets with Mifflin-St Jeor and an activity factor; everything stays editable in Profiles. Adults only (18+ at sign-up).
-- Cuisines: every food row is tagged Indian and/or Canadian and American; the picker and suggestions follow the person's choice, search covers everything
-- Identity: the code knows no one. Names, targets, notes and meal schedules live in the database and are returned only to a signed-in member of the same household
-- Hosting: LiteSpeed on cPanel shared hosting, HTTPS via AutoSSL, deployed from this repo with cPanel Git Version Control
+- **Front end**: HTML, vanilla JS, self-hosted fonts, installable PWA with a service worker (page network-first, versioned assets cache-first, API never cached), offline shell, iOS splash screens, light and dark theme, launch animation, pull to refresh that also picks up new deploys.
+- **Back end**: `api.php` over SQLite (`db.php`). Accounts (e-mail + bcrypt), households, one JSON document per person with revision-checked merges so two phones never overwrite each other, session tokens, one-time e-mail tokens for verify, reset, invite and join.
+- **Auth**: sign in by e-mail and password once; a 256-bit session token does the rest (30 idle days, 180 total, listed and revocable per device). Lockout is per IP and per account; a wrong re-entered password on the account page has its own counter and never locks the app.
+- **Households**: the first account owns a household and invites family by e-mail (up to 8). The owner sees and edits everyone's logs and profiles; members only their own. Every data request is checked against the caller's household. Members can be moved out to a household of their own with all their data, or invited to join one; nothing is deleted silently and Delete asks for the owner's password.
+- **Sign-up**: invitation only. Admins listed in `ADMIN_EMAILS` (server config) create one-use links; each creates a separate household the admin cannot read. Landing page, browser-only demo, privacy page.
+- **Onboarding**: six steps (body stats and units, goal and the reason behind it, diet and rules, fasting days, meals a day, cuisines, workouts: type, days, time, experience, home equipment). Calorie and protein targets by Mifflin-St Jeor with hard floors (never below the resting rate or 1,200/1,500 kcal), a soft 20 percent cap with a warning up to 30 percent, and a weekly loss-trend check. Everything stays editable in Profiles. Adults only.
+- **Logging**: a food library of about 750 Indian, Canadian and eating-out items tagged by cuisine, with portions, favourites, thalis and combos that log "as parts", same-as-last-day, move and copy, quick add, and typed logging ("3 eggs, 2 rotis, dal 1 katori") parsed on the device against the person's own list. Nothing leaves the server.
+- **Workouts**: the week is built from the profile (gym, home with dumbbells, bands or bodyweight, walking, yoga, sport), with sets and reps from the goal, a Today session with a rest timer and a per-exercise log, and finished sessions recorded.
+- **Account**: profile photo cropped on the device and stored in the database, served only to household members; name and e-mail changes (new address confirmed by link); password change that signs out other devices; signed-in devices; activity log in plain language.
+- **Admin**: a security view built from the audit log (failed sign-ins, lockouts, bad tokens and invite links by IP), the newest backup, and a households overview that shows account facts only, never anyone's data.
+- **E-mail**: branded transactional mail through the Brevo API from the app's own authenticated domain (SPF, DKIM, DMARC); links carry tokens in the fragment, never in query strings or logs.
+- **Identity**: the code knows no one. Names, targets and notes live in the database and are returned only to a signed-in member of the same household.
+- **Hosting**: LiteSpeed on cPanel shared hosting, HTTPS via AutoSSL, deployed from this repo with cPanel Git Version Control, data and backups above the web root.
+
+## Architecture
+
+```
+ Phone / Mac (PWA)                         Shared host (cPanel, PHP 8.5, LiteSpeed)
+ +-----------------------------+           +-------------------------------------------+
+ | index.html  app.js  app.css |  HTTPS    | .htaccess  CSP, HSTS, no-store on HTML    |
+ | sw.js  (shell cache only)   |---------->| api.php    one entry point, action allow- |
+ | localStorage: session token |  JSON     |            list, body validation, audit   |
+ |   + the person's document   |<----------| db.php     SQLite (PDO), schema, tokens   |
+ +-----------------------------+           | mail.php   Brevo API (key in config.php)  |
+                                           +-------------------+-----------------------+
+                                                               |
+                                   /home/<account>/meal-data   |   (mode 0700, above the web root)
+                                   +---------------------------v-----------------------+
+                                   | app.db  households, users, docs, sessions, tokens |
+                                   |         attempts, signup_codes                    |
+                                   | audit.log  one JSON line per request              |
+                                   | backups/app-YYYY-MM-DD-HHMM.db.gz  (30 kept)      |
+                                   +---------------------------------------------------+
+```
+
+Every request: TLS → `.htaccess` headers → `api.php` resolves the action from an allow-list → rate limit and lockout check → session token (SHA-256 looked up, never stored raw) → household check → validated body → SQLite → one audit line. Passwords exist only in `login`, `signup`, `reset` and the re-entry checks; everything else is a token.
+
+## Threat model
+
+| Asset | Who might want it | How they would try | What stops them |
+|---|---|---|---|
+| A household's logs, weights, photos | Another household; a stranger with the URL | Guessing passwords; replaying a token; asking for another household's id | bcrypt, per-IP and per-account lockout, password deny list; tokens hashed at rest, expiring, revocable; every data action scoped to the caller's household; photos served to household members only |
+| The server's data files | Anyone who can reach a URL | Guessing paths like `/data/app.db` | Data, log and backups above the web root (0700); `.htaccess` deny as a second layer; `config.php` and `backup.php` blocked from the web |
+| Secrets (Brevo key, admin list) | Anyone cloning the repo | Reading the source | They live only in `config.php`, which is never committed; the public code carries no names, keys or hosts |
+| The people's identities | Anyone cloning the repo or scanning the site | Reading the client, reading scan reports | Names, targets and notes come from the server after sign-in; evidence files scrubbed (fix 9) |
+| The admin role | A member who wants other households' data | Using the admin endpoints | Admin sees account facts and the audit log, never documents; the admin flag lives in server config, not the database |
+| A device | Thief or borrower | Opening the installed app | Session token only, no password on the device; sign out other devices; sessions listed in the app |
+| The e-mail channel | Phishers | Faking the app's mail | Authenticated sending domain (SPF, DKIM, DMARC); links with one-time tokens in the fragment |
+| Integrity of stored data | A compromised or buggy client | Writing malformed or oversized documents | Strict allow-listed schema with depth, size, type and range limits; revision checks; `422` with a reason, logged as `rejected` |
+| Availability | Anyone | Flooding the API | Body limits, lockouts, cheap SQLite reads; nightly verified backups for recovery |
+
+Out of scope and acknowledged: the hosting provider itself (shared hosting staff can read the disk), browser extensions on the person's own device, and the pre-v13 commit history that still contains first names and targets (fix 9).
 
 ## Fixes, in order
 
@@ -50,6 +106,8 @@ Live instance: private. The code is public; the people, targets and data are not
 | 10 | Session tokens: the password is sent once at sign-in and never stored on the device; sessions expire, are listed in the app and can be revoked per device | A07 Identification and Authentication Failures, A02 Cryptographic Failures | done |
 | 11 | security.txt (RFC 9116) with private vulnerability reporting | A05 Security Misconfiguration | done |
 | 12 | Typed food logging parsed on the device; new document fields allow-listed and validated server-side | A03 Injection, A08 Software and Data Integrity | done |
+| 13 | Wrong re-entered password answers 403 with its own counter, so a typo on the account page cannot end the session or lock the app | A07 Identification and Authentication Failures | done |
+| 14 | Service worker serves the page network-first; cached pages no longer outlive a deploy (icons, splash and CSP changes land on the next open) | A08 Software and Data Integrity | done |
 
 ## Results
 
@@ -122,7 +180,7 @@ Rejections return `422` with the reason and are logged as `rejected`. The client
 
 **Also in this release.** Future dates are read-only (the plan is shown, nothing can be logged, check-in and weigh-in are closed), so a stray tap can never create a record for a day that has not happened. Weigh-in dates are capped at today on both client and server validation paths.
 
-### Fix 7: per-account credentials and per-account lockout
+### Fix 7: per-account credentials and per-account lockout (v15, superseded by accounts in v16)
 
 **Problem.** One shared password meant one credential to leak, no way to revoke one person without resetting both, and the per-IP lockout could be bypassed by rotating IPs.
 
@@ -170,6 +228,17 @@ The app shell (HTML, JS, CSS, fonts, icons, splash images) is cached for offline
 - Strict validation broke a legitimate write on day one. Allow-lists need a test against real traffic.
 - Evidence can leak too. The scan reports that proved the fixes also carried the source they scanned.
 
+## How it is tested
+
+Every change is run through the same harness before it is pushed, against a copy of the real records rather than seed data:
+
+- **Three-state regression**: a fresh install, a broken half-migrated install, and a populated one upgraded from the previous major version. Each runs sign-in, logging, sync between two sessions, revision conflicts, deletes, profiles, invites and photos in headless Chrome under the live CSP (strict `script-src` and `style-src`), so an inline style that would be blocked in production fails the test.
+- **Feature tests**: onboarding (both the original five-step flow and the six-step one), typed logging (phrase by phrase, including Telugu and Hindi words and chain slang), households (move out, join with data, delete needs the owner's password), workouts (all 504 profile combinations build a valid week).
+- **Data-safety checks** for anything touching stored data: after the food-library merge, every logged day's calories and protein were recomputed before and after (32 days, zero differences); backups are restored and compared field for field while the app is writing.
+- **API smoke** on every endpoint, static files and headers.
+
+The first deploy of fix 5 rejected real writes because the test data lacked a flag that real data had. That is why the suite uses a copy of the real records.
+
 ## Run it for your own household
 
 The app has no names, targets or household rules baked in. To host your own copy:
@@ -182,7 +251,7 @@ The app has no names, targets or household rules baked in. To host your own copy
 
 ## Status
 
-v16 moved the app from two fixed people to accounts and households on SQLite, with branded verify, reset and invite e-mails. All ten fixes done. securityheaders.com F to A+. ZAP 8 alerts to 3 informational. Audit log live and readable in the app. Personal data served only after sign-in and editable in the app. Data stored outside the web root. Sign-in by session token with per-device revocation. Next: passkeys (WebAuthn) so there is no password at all.
+v18: accounts and households on SQLite, invitation-only sign-up, branded e-mail from an authenticated domain, nightly verified backups, admin security view, six-step onboarding with safety floors, typed logging, a food library of about 750 items, workout plans built from the profile, pull to refresh. securityheaders.com F to A+. ZAP 8 alerts to 3 informational. Fourteen fixes documented above. Next on the security side: passkeys (WebAuthn), an off-server backup copy, and a GitHub Action that runs the API tests on every push.
 
 ## Author
 
