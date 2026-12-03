@@ -1022,3 +1022,6 @@ html[data-theme=dark] .opt-card.warnopt span{color:#ffb340}
 .ioseg.small button{font-size:13px;padding:6px 6px}
 html[data-theme=dark] .ioseg-ind{background:#3a3a3c;box-shadow:0 2px 8px rgba(0,0,0,.4)}
 @media (prefers-reduced-motion:reduce){.ioseg-ind{transition:none}}
+.wocard{background:var(--card);border-radius:16px;padding:12px;box-shadow:0 1px 2px rgba(0,0,0,.05),0 0 0 .5px rgba(0,0,0,.04);display:flex;flex-direction:column;gap:8px}
+.wocard-t{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;padding:0 2px}
+.wocard .ioseg{background:var(--card2)}

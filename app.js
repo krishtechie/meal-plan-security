@@ -1382,6 +1382,27 @@ const SWAPINFO={
  'Happy baby':['Hold the feet, knees to the armpits, 8 breaths',['glutes']],
  'Plank':['Glutes squeezed, ribs down, breathe',['abs','obliques','lowerback']],
  'Your sport':['Warm up 5 min, play, 5 min stretch after',['quads','calves','glutes']],
+ 'Dumbbell thruster':['Front squat into a press in one move, exhale on the press',['quads','glutes','shoulders','triceps']],
+ 'Renegade row':['Push-up position on the dumbbells, row one, keep the hips square',['back','abs','biceps']],
+ 'Dumbbell deadlift':['Dumbbells outside the feet, hips back, stand tall and squeeze',['hamstrings','glutes','lowerback','quads']],
+ 'Arnold press':['Start palms facing you, rotate out as you press',['shoulders','triceps']],
+ 'Dumbbell pullover':['Lie on the floor or a bench, arms slightly bent, pull from behind the head to above the chest',['back','chest']],
+ 'Dumbbell kickback':['Hinge, elbow pinned high, straighten the arm and squeeze',['triceps']],
+ 'Dumbbell step-up':['Full foot on the chair or step, drive through the heel, slow down',['quads','glutes']],
+ 'Dumbbell sumo squat':['Wide stance, toes out, dumbbell hanging between the legs',['glutes','quads','hamstrings']],
+ 'Diamond push-up':['Hands together under the chest, elbows back',['triceps','chest']],
+ 'Decline push-up (feet on a chair)':['Feet up, body straight, chest to the floor',['chest','shoulders','triceps']],
+ 'Jump squat':['Land soft, sink, jump again. 10 to 12',['quads','glutes','calves']],
+ 'Jumping lunge':['Switch legs in the air, land soft',['quads','glutes','calves']],
+ 'Dead bug':['Lower back pressed to the floor, opposite arm and leg, slow',['abs']],
+ 'Bird dog':['Opposite arm and leg, hold 2 sec, no twisting',['lowerback','abs','glutes']],
+ 'Side plank':['Elbow under the shoulder, hips high, 30 sec each side',['obliques','abs']],
+ 'Hollow hold':['Lower back down, arms and legs long, 20 to 30 sec',['abs']],
+ 'Band face pull':['Band at face height, pull to the ears, elbows high',['shoulders','traps','back']],
+ 'Band good morning':['Band under the feet and behind the neck, hips back',['hamstrings','glutes','lowerback']],
+ 'Band overhead triceps extension':['Band anchored low behind you, extend overhead',['triceps']],
+ 'Towel hamstring curl (slider)':['Heels on a towel on a smooth floor, bridge up, slide out and in',['hamstrings','glutes']],
+ 'Step-up (stairs)':['Full foot on the step, drive through the heel, slow down',['quads','glutes']],
  'Mountain climbers':['Hips low, knees drive fast, 30 sec',['abs','quads','shoulders']],
  'Jumping jacks':['30 sec, land soft',['calves','shoulders']],
 };
@@ -1400,11 +1421,35 @@ const GYMDAYS={
  pull:{name:'Pull',ex:[['Lat pulldown (wide grip)','c'],['Seated cable row','c'],['One-arm dumbbell row','c'],['Face pulls','i'],['Dumbbell bicep curl','i'],['Hammer curl','i']]},
  legs:{name:'Legs',ex:[['Barbell back squat or leg press','c'],['Romanian deadlift (barbell or dumbbell)','c'],['Walking lunges','c'],['Lying or seated leg curl','i'],['Standing calf raise','i']]},
 };
+// v18.2: home weeks are built from a home library instead of straight swaps, so a dumbbell week has the variety of a gym week.
+const HOMEDAYS={
+ fullA:{name:'Full body A',ex:[['Goblet squat','c'],['Dumbbell floor press','c'],['Dumbbell row (bent over)','c'],['Dumbbell Romanian deadlift','c'],['Dumbbell lateral raise','i'],['Dead bug','i']]},
+ fullB:{name:'Full body B',ex:[['Dumbbell deadlift','c'],['Arnold press','c'],['Reverse lunge (dumbbells)','c'],['Renegade row','c'],['Dumbbell bicep curl','i'],['Standing calf raise','i']]},
+ fullC:{name:'Full body C',ex:[['Dumbbell thruster','c'],['Push-up','c'],['Bulgarian split squat','c'],['Dumbbell pullover','c'],['Glute bridge (dumbbell on hips)','i'],['Side plank','i']]},
+ upperA:{name:'Upper A',ex:[['Dumbbell floor press','c'],['Dumbbell row (bent over)','c'],['Arnold press','c'],['Dumbbell pullover','c'],['Dumbbell lateral raise','i'],['Dumbbell kickback','i'],['Dumbbell bicep curl','i']]},
+ lowerA:{name:'Lower A',ex:[['Goblet squat','c'],['Dumbbell Romanian deadlift','c'],['Reverse lunge (dumbbells)','c'],['Towel hamstring curl (slider)','i'],['Standing calf raise','i']]},
+ upperB:{name:'Upper B',ex:[['Push-up','c'],['Renegade row','c'],['Dumbbell floor fly','i'],['Rear delt fly (machine or bent over)','i'],['Hammer curl','i'],['Overhead triceps extension','i']]},
+ lowerB:{name:'Lower B',ex:[['Dumbbell deadlift','c'],['Bulgarian split squat','c'],['Dumbbell sumo squat','c'],['Glute bridge (dumbbell on hips)','i'],['Dumbbell step-up','i']]},
+ push:{name:'Push',ex:[['Dumbbell floor press','c'],['Arnold press','c'],['Decline push-up (feet on a chair)','c'],['Dumbbell lateral raise','i'],['Dumbbell kickback','i']]},
+ pull:{name:'Pull',ex:[['Dumbbell row (bent over)','c'],['Renegade row','c'],['Dumbbell pullover','c'],['Rear delt fly (machine or bent over)','i'],['Dumbbell bicep curl','i'],['Hammer curl','i']]},
+ legs:{name:'Legs',ex:[['Goblet squat','c'],['Dumbbell Romanian deadlift','c'],['Reverse lunge (dumbbells)','c'],['Towel hamstring curl (slider)','i'],['Standing calf raise','i']]},
+};
+const HOMEALT={
+ 'Goblet squat':{bw:'Bodyweight squat',bands:'Band squat'},'Dumbbell floor press':{bw:'Push-up',bands:'Band chest press'},'Dumbbell row (bent over)':{bw:'Inverted row (table or bar)',bands:'Band row'},
+ 'Dumbbell Romanian deadlift':{bw:'Single-leg Romanian deadlift (bodyweight)',bands:'Band Romanian deadlift'},'Dumbbell lateral raise':{bw:'Pike push-up',bands:'Band lateral raise'},'Dead bug':{},
+ 'Dumbbell deadlift':{bw:'Glute bridge',bands:'Band good morning'},'Arnold press':{bw:'Pike push-up',bands:'Band shoulder press'},'Reverse lunge (dumbbells)':{bw:'Reverse lunge',bands:'Reverse lunge'},
+ 'Renegade row':{bw:'Towel row (door)',bands:'Band lat pulldown'},'Dumbbell bicep curl':{bw:'Towel curl (door)',bands:'Band curl'},'Standing calf raise':{},
+ 'Dumbbell thruster':{bw:'Jump squat',bands:'Band squat'},'Push-up':{},'Bulgarian split squat':{},'Dumbbell pullover':{bw:'Superman hold',bands:'Band pull-apart'},'Glute bridge (dumbbell on hips)':{bw:'Single-leg glute bridge',bands:'Band glute bridge'},'Side plank':{},
+ 'Dumbbell kickback':{bw:'Diamond push-up',bands:'Band overhead triceps extension'},'Towel hamstring curl (slider)':{},'Dumbbell floor fly':{bw:'Wide push-up',bands:'Band fly'},'Rear delt fly (machine or bent over)':{bw:'Prone Y-T raise',bands:'Band face pull'},
+ 'Hammer curl':{bw:'Towel curl (door)',bands:'Band hammer curl'},'Overhead triceps extension':{bw:'Chair dip',bands:'Band overhead triceps extension'},'Dumbbell sumo squat':{bw:'Jumping lunge',bands:'Band squat'},'Dumbbell step-up':{bw:'Step-up (stairs)',bands:'Step-up (stairs)'},
+ 'Decline push-up (feet on a chair)':{},
+};
 const SPLITS={1:['fullA'],2:['fullA','fullB'],3:['fullA','fullB','fullC'],4:['upperA','lowerA','upperB','lowerB'],5:null,6:['push','pull','legs','push','pull','legs'],7:['push','pull','legs','push','pull','legs']};
+const HOMESPLIT5=['upperA','lowerA','push','pull','legs'];
 const YOGADAYS=[{name:'Flow and standing',ex:['Sun salutations','Warrior 1 and 2','Chair pose','Tree pose','Child pose']},{name:'Hips and hamstrings',ex:['Cat cow','Low lunge with twist','Pigeon pose','Seated forward fold','Happy baby']},{name:'Core and balance',ex:['Plank to downward dog','Boat pose','Bridge pose','Tree pose','Legs up the wall']},{name:'Back and shoulders',ex:['Cat cow','Thread the needle','Cobra','Bridge pose','Child pose']},{name:'Restorative',ex:['Cat cow','Seated forward fold','Pigeon pose','Legs up the wall','Child pose']}];
 const WALKDAYS=[{name:'Interval walk',ex:['Interval walk'],sub:'30 min'},{name:'Long walk',ex:['Long walk'],sub:'45 to 60 min'},{name:'Easy walk and strength',ex:['Easy walk and stretch','Bodyweight squat','Push-up','Glute bridge','Plank'],sub:'30 min walk, 10 min strength'},{name:'Hill or brisk walk',ex:['Brisk walk'],sub:'35 min'}];
 const STARTER={name:'10-minute starter',ex:['Bodyweight squat','Push-up','Glute bridge','Reverse lunge','Plank','Jumping jacks'],sub:'2 rounds, easy pace'};
-function swapFor(name, equip){ if(!equip||equip==='gym') return name; const s=SWAP[name]; if(!s) return name; return s[equip==='dumbbells'?'db':equip==='bands'?'bands':'bw']||name; }
+function swapFor(name, equip){ if(!equip||equip==='gym') return name; const key=equip==='dumbbells'?'db':equip==='bands'?'bands':'bw'; const h=HOMEALT[name]; if(h){ return (key==='db'?name:h[key])||name; } const s=SWAP[name]; if(!s) return name; return s[key]||name; }
 // Build the week for a person from their profile
 // v18.1: Gym / Home switch on the Workout tab. The profile sets the default; the switch is remembered per person on this device.
 // iOS-style segmented control: a track with a sliding white pill. ioseg(items,[{k,l,ic}], selected key, data attribute name, size)
@@ -1417,13 +1462,13 @@ function woEquip(){ const k='kl-woequip-'+S.who; let e=null; try{ e=localStorage
 function woSetEquip(e){ try{ localStorage.setItem('kl-woequip-'+S.who,e); }catch(e2){} renderWorkout(); }
 function planFor(P0){ const m=woMode(); if(m==='gym') return buildPlan(Object.assign({},P0,{wkType:'gym',wkDays:P0.wkDays||3})); if(m==='home') return buildPlan(Object.assign({},P0,{wkType:'home',equip:woEquip(),wkDays:P0.wkDays||3})); return buildPlan(P0); }
 function buildPlan(P){ const type=P.wkType||'gym'; const days=Math.max(0,Math.min(7,P.wkDays!=null?+P.wkDays:3)); const goal=P.goalType||'lose'; const sc=SCHEME[goal]||SCHEME.maintain; const level=P.level||'some'; const equip=type==='gym'?'gym':(P.equip||(type==='home'?'dumbbells':'body'));
-  const sets=(n)=>level==='new'?Math.max(2,n-1):n; const lift=(tpl)=>{ const seen=new Set(); return {kind:'lift',name:tpl.name,ex:tpl.ex.map(([n,t])=>{ let nn=swapFor(n,equip); if(seen.has(nn)){ const alt=SWAP[n]||{}; nn=[alt.bw,alt.bands,alt.db,n].find(x=>x&&!seen.has(x))||nn; } seen.add(nn); const info=SWAPINFO[nn]; const base=WORKOUTS.flatMap(d=>d.ex).find(e=>e[0]===n); return {n:nn,cue:info?info[0]:(base?base[1]:''),sets:sets(t==='c'?sc.cs:sc.is),reps:/push-up|dip|row \(table|towel|wall sit|hold/i.test(nn)?'to 2 shy of failure':(t==='c'?sc.cr:sc.ir),rest:t==='c'?sc.rest[0]:sc.rest[1]}; }),core:true}; };
+  const sets=(n)=>level==='new'?Math.max(2,n-1):n; const lift=(tpl)=>{ const seen=new Set(); return {kind:'lift',name:tpl.name,ex:tpl.ex.map(([n,t])=>{ let nn=swapFor(n,equip); if(seen.has(nn)){ const alt=HOMEALT[n]||SWAP[n]||{}; nn=[alt.bw,alt.bands,alt.db,n].find(x=>x&&!seen.has(x))||nn; } seen.add(nn); const info=SWAPINFO[nn]; const base=WORKOUTS.flatMap(d=>d.ex).find(e=>e[0]===n); return {n:nn,cue:info?info[0]:(base?base[1]:''),sets:sets(t==='c'?sc.cs:sc.is),reps:/push-up|dip|row \(table|towel|wall sit|hold/i.test(nn)?'to 2 shy of failure':(t==='c'?sc.cr:sc.ir),rest:t==='c'?sc.rest[0]:sc.rest[1]}; }),core:true}; };
   const week=[]; const on=DAYSETS[days]||[];
   const plan={name:'',sub:'',days:week,level:LEVELS[level],scheme:sc.note,equip};
   if(type==='none'||days===0){ plan.name='Steps and a starter'; plan.sub='No workout picked yet: daily steps plus a 10-minute routine three mornings a week. Pick a workout type in Profiles whenever you are ready.'; [0,2,4].forEach(d=>week.push({day:d,kind:'lift',name:STARTER.name,sub:STARTER.sub,ex:STARTER.ex.map(n=>({n,cue:SWAPINFO[n]?SWAPINFO[n][0]:'',sets:2,reps:/plank/i.test(n)?'30 sec':/jack/i.test(n)?'30 sec':'10-12',rest:30})),core:false})); }
   else if(type==='gym'||type==='home'){ plan.name=(type==='gym'?'Gym':equip==='dumbbells'?'Home, dumbbells':equip==='bands'?'Home, bands':'Home, bodyweight')+' · '+days+' days'; plan.sub=sc.note;
-    const split=SPLITS[days]; if(split===null){ WORKOUTS.slice(0,5).forEach((d,i)=>{ week.push(Object.assign(lift({name:d.name,ex:d.ex.map(e=>[e[0],/raise|curl|fly|extension|pushdown|shrug|calf|face|push-up/i.test(e[0])?'i':'c'])}),{day:on[i],sub:d.sub,foot:d.foot})); }); }
-    else on.forEach((d,i)=>{ const key=split[i%split.length]; week.push(Object.assign(lift(GYMDAYS[key]),{day:d})); }); }
+    const split=(type==='home'&&days===5)?HOMESPLIT5:SPLITS[days]; if(split===null){ WORKOUTS.slice(0,5).forEach((d,i)=>{ week.push(Object.assign(lift({name:d.name,ex:d.ex.map(e=>[e[0],/raise|curl|fly|extension|pushdown|shrug|calf|face|push-up/i.test(e[0])?'i':'c'])}),{day:on[i],sub:d.sub,foot:d.foot})); }); }
+    else on.forEach((d,i)=>{ const key=split[i%split.length]; week.push(Object.assign(lift((type==='home'?HOMEDAYS:GYMDAYS)[key]),{day:d})); }); }
   else if(type==='walk'){ plan.name='Walking plan · '+days+' days'; plan.sub='Walking is the workout: intervals, one long walk, and a short strength circuit so muscle stays while weight comes off. Steps target '+(P.steps||10000)+' a day.'; on.forEach((d,i)=>{ const w=WALKDAYS[i%WALKDAYS.length]; week.push({day:d,kind:'cardio',name:w.name,sub:w.sub,ex:w.ex.map(n=>({n,cue:SWAPINFO[n]?SWAPINFO[n][0]:'',sets:/walk/i.test(n)?1:2,reps:/walk/i.test(n)?w.sub:/plank/i.test(n)?'30 sec':'12',rest:30})),core:false}); }); }
   else if(type==='yoga'){ plan.name='Yoga · '+days+' days'; plan.sub='Mobility, balance and core. 20 to 30 minutes, breathe through the nose, never force a stretch.'; on.forEach((d,i)=>{ const y=YOGADAYS[i%YOGADAYS.length]; week.push({day:d,kind:'yoga',name:y.name,sub:'25 min',ex:y.ex.map(n=>({n,cue:SWAPINFO[n]?SWAPINFO[n][0]:'',sets:1,reps:'',rest:0})),core:false}); }); }
   else if(type==='sport'){ plan.name='Sport · '+days+' days'; plan.sub='Your sport on its days, plus two short strength sessions so you get faster and injury-proof. '+sc.note; const strength=on.length>=3?on.slice(-2):[]; on.forEach((d,i)=>{ if(strength.includes(d)){ const key=i%2?'fullB':'fullA'; week.push(Object.assign(lift(GYMDAYS[key]),{day:d,name:'Strength · '+GYMDAYS[key].name})); } else week.push({day:d,kind:'cardio',name:'Sport day',sub:'60 min',ex:[{n:'Your sport',cue:'Warm up 5 min, play, 5 min stretch after',sets:1,reps:'60 min',rest:0}],core:false}); }); }
@@ -1439,7 +1484,7 @@ function restStop(){ if(REST.t){ clearInterval(REST.t); REST.t=null; } }
 function renderWorkout(){
   const P0=P(); const plan=planFor(P0); const todayIdx=(new Date().getDay()+6)%7; const mode=woMode(); const own=P0.wkType||'gym'; const ownLabel=own==='walk'?'Walking':own==='yoga'?'Yoga':own==='sport'?'Sport':own==='none'?'Starter':'';
   const mw=document.getElementById('woMode'); const modes=(ownLabel?[['plan',ownLabel,own==='walk'?'🚶':own==='yoga'?'🧘':own==='sport'?'🏸':'✨']]:[]).concat([['gym','Gym','🏋️'],['home','Home','🏠']]);
-  mw.innerHTML=`${ioseg(modes.map(([k,l,ic])=>({k,l,ic})),mode,'m')}${mode==='home'?ioseg([{k:'dumbbells',l:'Dumbbells'},{k:'bands',l:'Bands'},{k:'body',l:'Bodyweight'}],woEquip(),'e','small'):''}`;
+  mw.innerHTML=`<div class="wocard"><div class="wocard-t">Where are you training?</div>${ioseg(modes.map(([k,l,ic])=>({k,l,ic})),mode,'m')}${mode==='home'?`<div class="wocard-t">What you have</div>`+ioseg([{k:'dumbbells',l:'Dumbbells'},{k:'bands',l:'Bands'},{k:'body',l:'Bodyweight'}],woEquip(),'e','small'):''}</div>`;
   mw.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{ iosegMove(b); setTimeout(()=>woSetMode(b.dataset.m),140); }); mw.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{ iosegMove(b); setTimeout(()=>woSetEquip(b.dataset.e),140); });
   mw.querySelectorAll('.ioseg').forEach(iosegPlace); requestAnimationFrame(()=>mw.querySelectorAll('.ioseg').forEach(iosegPlace)); const today=ymd(new Date()); const viewingToday=S.week===0&&S.day===todayIdx;
   document.getElementById('woTitle').textContent=P0.name+' · '+plan.name;
