@@ -1216,7 +1216,11 @@ const DEMO2 = {
   'Hanging knee raise or lying leg raise':['leg-raise','Lying leg raise'],
 };
 const FITBOD='https://fitbod.me/exercises/';
-const demoHtml=(name)=>{ const d=DEMO[name]; if(!d) return ''; const a=DEMO2[name];
+// v18.2.1: exercises without a Fitbod page get a YouTube search for the move (always returns videos, never a dead link). Walks and "your sport" get none.
+const YOGA_RX=/salutation|warrior|chair pose|tree pose|child pose|cat cow|pigeon|forward fold|happy baby|downward dog|boat pose|bridge pose|legs up the wall|thread the needle|cobra|low lunge with twist/i;
+const VIDEO_SKIP=/walk|hike|your sport/i;
+function videoQuery(name){ const clean=name.replace(/\{p2\}[^)]*/g,'').replace(/\(([^)]*)\)/g,(m,x)=>/dumbbell|stairs|slider|table|bar|door|chair|bodyweight/i.test(x)?' '+x:'').replace(/\s+/g,' ').trim(); return YOGA_RX.test(name)?clean+(/pose/i.test(clean)?' yoga how to':' yoga pose how to'):clean+' exercise proper form'; }
+const demoHtml=(name)=>{ const d=DEMO[name]; if(!d){ if(VIDEO_SKIP.test(name)) return ''; const q=videoQuery(name); return `<div class="demos"><a class="demo" href="https://www.youtube.com/results?search_query=${encodeURIComponent(q)}" target="_blank" rel="noopener">▶ Watch how</a><small class="dsrc">YouTube · ${YOGA_RX.test(name)?'pose':'form'} videos</small></div>`; } const a=DEMO2[name];
   return `<div class="demos"><a class="demo" href="${FITBOD}${d[0]}" target="_blank" rel="noopener">▶ Form guide</a>${a?`<a class="demo alt" href="${FITBOD}${a[0]}" target="_blank" rel="noopener">${a[1]}</a>`:''}<small class="dsrc">Fitbod · ${d[1]}</small></div>`; };
 
 // ================= WORKOUTS =================
