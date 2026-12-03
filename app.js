@@ -1217,11 +1217,64 @@ const DEMO2 = {
 };
 const FITBOD='https://fitbod.me/exercises/';
 // v18.2.1: exercises without a Fitbod page get a YouTube search for the move (always returns videos, never a dead link). Walks and "your sport" get none.
-const YOGA_RX=/salutation|warrior|chair pose|tree pose|child pose|cat cow|pigeon|forward fold|happy baby|downward dog|boat pose|bridge pose|legs up the wall|thread the needle|cobra|low lunge with twist/i;
+// Home, band, bodyweight and yoga moves: each link below was checked against the live page.
+Object.assign(DEMO,{
+ 'Goblet squat':['dumbbell-goblet-squat','Goblet squat'], 'Renegade row':['renegade-row','Renegade row'], 'Dumbbell floor press':['dumbbell-floor-press','Floor press'],
+ 'Arnold press':['arnold-dumbbell-press','Arnold press'], 'Dumbbell thruster':['dumbbell-thruster','Thruster'], 'Dumbbell pullover':['dumbbell-pull-over','Pullover'],
+ 'Dumbbell kickback':['dumbbell-kickbacks','Kickback'], 'Dumbbell sumo squat':['dumbbell-sumo-squat','Sumo squat'], 'Dumbbell step-up':['dumbbell-step-up','Step-up'],
+ 'Decline push-up (feet on a chair)':['decline-push-up','Decline push-up'], 'Pike push-up':['pike-push-up','Pike push-up'], 'Inverted row (table or bar)':['inverted-row','Inverted row'],
+ 'Diamond push-up':['diamond-push-up','Diamond push-up'],
+ 'Band squat':['handle-band-squat','Band squat'], 'Band chest press':['loop-band-standing-chest-press','Standing band chest press'], 'Band row':['loop-band-seated-row','Seated band row'],
+ 'Band Romanian deadlift':['loop-band-romanian-deadlift','Band Romanian deadlift'], 'Band lateral raise':['handle-band-lateral-raise','Band lateral raise'], 'Band good morning':['loop-band-good-morning','Band good morning'],
+ 'Band shoulder press':['handle-band-shoulder-press','Band shoulder press'], 'Band lat pulldown':['handle-band-lat-pulldown','Band lat pulldown'], 'Band curl':['handle-band-bicep-curl','Band curl'],
+ 'Band glute bridge':['mini-loop-band-glute-bridge','Band glute bridge'], 'Band fly':['handle-band-pec-fly','Band chest fly'], 'Band face pull':['loop-band-face-pull','Band face pull'],
+ 'Band hammer curl':['loop-band-hammer-curl','Band hammer curl'],
+ 'Reverse lunge':['reverse-lunge','Reverse lunge'], 'Step-up (stairs)':['step-up','Step-up'], 'Bodyweight squat':['air-squats','Air squat'],
+ 'Single-leg Romanian deadlift (bodyweight)':['single-leg-romanian-deadlift','Single-leg RDL'], 'Jump squat':['jump-squat','Jump squat'], 'Superman hold':['superman','Superman'],
+ 'Single-leg glute bridge':['single-leg-glute-bridge','Single-leg glute bridge'], 'Chair dip':['bench-dip','Bench dip'], 'Jumping lunge':['alternating-lunge-jumps','Alternating lunge jumps']
+});
+// Pages outside Fitbod: [full address, source, title]
+const YWA='https://yogawithadriene.com/';
+const VIDEO={
+ 'Dumbbell deadlift':['https://www.crossfit.com/essentials/the-dumbbell-deadlift','CrossFit','Dumbbell deadlift'],
+ 'Reverse lunge (dumbbells)':['https://sweat.com/exercises/dumbbell-reverse-lunge','Sweat','Dumbbell reverse lunge'],
+ 'Side plank':['https://www.nasm.org/resource-center/exercise-library/side-plank','NASM','Side plank'],
+ 'Dumbbell floor fly':['https://www.puregym.com/exercises/chest/chest-fly/dumbbell-floor-fly/','PureGym','Dumbbell floor fly'],
+ 'Towel hamstring curl (slider)':['https://www.trainwell.net/exercises/slider-hamstring-curl','trainwell','Slider hamstring curl'],
+ 'Band pull-apart':['https://www.muscleandstrength.com/exercises/band-pull-apart','Muscle & Strength','Band pull-apart'],
+ 'Band overhead triceps extension':['https://fitwill.app/exercise/11542/band-high-pulley-overhead-triceps-extension/','Fitwill','Band overhead triceps extension'],
+ 'Band pushdown':['https://www.trainwell.net/exercises/band-tricep-pushdown','trainwell','Band triceps pushdown'],
+ 'Towel row (door)':['https://www.strengthlog.com/towel-row/','StrengthLog','Towel row'],
+ 'Towel curl (door)':['https://fitwill.app/exercise/11233/doorway-biceps-curl/','Fitwill','Doorway biceps curl'],
+ 'Wide push-up':['https://www.muscleandstrength.com/exercises/wide-grip-push-ups.html','Muscle & Strength','Wide grip push-up'],
+ 'Prone Y-T raise':['https://www.acefitness.org/education-and-resources/lifestyle/exercise-library/249/prone-scapular-shoulder-stabilization-series','ACE','Prone I, Y, T series'],
+ 'Jumping jacks':['https://www.nasm.org/resource-center/exercise-library/jumping-jacks','NASM','Jumping jacks'],
+ 'Sun salutations':[YWA+'sun-salutation-b-surya-namaskara-b/','Yoga With Adriene','Sun Salutation B'],
+ 'Warrior 1 and 2':[YWA+'warrior-i-pose/','Yoga With Adriene','Warrior I',YWA+'warrior-ii-pose/','Warrior II'],
+ 'Chair pose':[YWA+'chair-pose-utktasana/','Yoga With Adriene','Chair pose'],
+ 'Tree pose':[YWA+'tree-pose/','Yoga With Adriene','Tree pose'],
+ 'Child pose':[YWA+'extended-childs-pose/','Yoga With Adriene','Extended child pose'],
+ 'Cat cow':[YWA+'cat-cow-pose/','Yoga With Adriene','Cat-cow'],
+ 'Pigeon pose':[YWA+'pigeon-pose/','Yoga With Adriene','Pigeon pose'],
+ 'Plank to downward dog':[YWA+'downward-facing-dog/','Yoga With Adriene','Downward dog'],
+ 'Bridge pose':[YWA+'bridge-pose/','Yoga With Adriene','Bridge pose'],
+ 'Cobra':[YWA+'cobra-pose-foundations-of-yoga','Yoga With Adriene','Cobra pose'],
+ 'Low lunge with twist':['https://gaia.com/article/revolved-lunge','Gaia','Revolved lunge'],
+ 'Seated forward fold':['https://www.yogamatters.com/blogs/pose-library/seated-forward-fold-paschimottanasana','Yogamatters','Seated forward fold'],
+ 'Happy baby':['https://www.yogajournal.com/poses/happy-baby-pose','Yoga Journal','Happy baby'],
+ 'Boat pose':['https://yogainternational.com/article/view/boat-pose','Yoga International','Boat pose'],
+ 'Legs up the wall':['https://www.yogajournal.com/poses/legs-up-the-wall-pose-2/','Yoga Journal','Legs up the wall'],
+ 'Thread the needle':['https://www.yogamatters.com/blogs/pose-library/thread-the-needle-pose-parsva-balasana','Yogamatters','Thread the needle']
+};
 const VIDEO_SKIP=/walk|hike|your sport/i;
-function videoQuery(name){ const clean=name.replace(/\{p2\}[^)]*/g,'').replace(/\(([^)]*)\)/g,(m,x)=>/dumbbell|stairs|slider|table|bar|door|chair|bodyweight/i.test(x)?' '+x:'').replace(/\s+/g,' ').trim(); return YOGA_RX.test(name)?clean+(/pose/i.test(clean)?' yoga how to':' yoga pose how to'):clean+' exercise proper form'; }
-const demoHtml=(name)=>{ const d=DEMO[name]; if(!d){ if(VIDEO_SKIP.test(name)) return ''; const q=videoQuery(name); return `<div class="demos"><a class="demo" href="https://www.youtube.com/results?search_query=${encodeURIComponent(q)}" target="_blank" rel="noopener">▶ Watch how</a><small class="dsrc">YouTube · ${YOGA_RX.test(name)?'pose':'form'} videos</small></div>`; } const a=DEMO2[name];
-  return `<div class="demos"><a class="demo" href="${FITBOD}${d[0]}" target="_blank" rel="noopener">▶ Form guide</a>${a?`<a class="demo alt" href="${FITBOD}${a[0]}" target="_blank" rel="noopener">${a[1]}</a>`:''}<small class="dsrc">Fitbod · ${d[1]}</small></div>`; };
+const demoLink=(href,txt,alt)=>`<a class="demo${alt?' alt':''}" href="${href}" target="_blank" rel="noopener">${txt}</a>`;
+const demoHtml=(name)=>{
+  const d=DEMO[name];
+  if(d){ const a=DEMO2[name]; return `<div class="demos">${demoLink(FITBOD+d[0],'▶ Form guide')}${a?demoLink(FITBOD+a[0],a[1],1):''}<small class="dsrc">Fitbod · ${d[1]}</small></div>`; }
+  const v=VIDEO[name];
+  if(v) return `<div class="demos">${demoLink(v[0],'▶ Form guide')}${v[3]?demoLink(v[3],v[4],1):''}<small class="dsrc">${v[1]} · ${v[2]}</small></div>`;
+  return '';
+};
 
 // ================= WORKOUTS =================
 // [exercise, cue, person 1 sets x reps, person 2 sets x reps]
