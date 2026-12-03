@@ -333,7 +333,7 @@ function validateProfile($p): ?string {
     if ($f === 'wkType') { if (!in_array($v, ['gym', 'home', 'walk', 'yoga', 'sport', 'none'], true)) return 'bad workout'; continue; }
     if ($f === 'wkTime') { if (!in_array($v, ['am', 'pm'], true)) return 'bad workout time'; continue; }
     if ($f === 'level') { if (!in_array($v, ['new', 'some', 'regular'], true)) return 'bad level'; continue; }
-    if ($f === 'equip') { if (!in_array($v, ['gym', 'dumbbells', 'bands', 'body'], true)) return 'bad equipment'; continue; }
+    if ($f === 'equip') { if (!in_array($v, ['gym', 'dumbbells', 'kettlebell', 'bands', 'body'], true)) return 'bad equipment'; continue; }
     if ($f === 'meals') { if (!is_array($v) || count($v) > 12) return 'bad meals'; foreach ($v as $m) { if (!is_array($m) || !isset($m['name'], $m['time']) || !is_string($m['name']) || mb_strlen($m['name']) > 40 || !is_string($m['time']) || mb_strlen($m['time']) > 30) return 'bad meal'; foreach (['nv', 'v', 'vNoEgg'] as $l) { if (isset($m[$l])) { if (!is_array($m[$l]) || count($m[$l]) > 20) return 'bad meal list'; foreach ($m[$l] as $it) { $id = is_array($it) ? ($it[0] ?? '') : $it; if (!is_string($id) || !preg_match('/^[a-z0-9_]{1,40}$/', $id)) return 'bad meal item'; } } } } continue; }
     if (in_array($f, ['id', 'role', 'verified', 'email', 'hasPassword'], true)) continue;   // read-only echoes from the app
     if (isset($num[$f])) { if (!is_numeric($v) || $v < $num[$f][0] || $v > $num[$f][1]) return "$f out of range"; continue; }

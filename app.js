@@ -1217,62 +1217,90 @@ const DEMO2 = {
 };
 const FITBOD='https://fitbod.me/exercises/';
 // v18.2.1: exercises without a Fitbod page get a YouTube search for the move (always returns videos, never a dead link). Walks and "your sport" get none.
-// Home, band, bodyweight and yoga moves: each link below was checked against the live page.
+// v18.3: every form guide is a Fitbod page (each slug checked against fitbod.me). Moves Fitbod does not cover get a drawn picture instead.
 Object.assign(DEMO,{
- 'Goblet squat':['dumbbell-goblet-squat','Goblet squat'], 'Renegade row':['renegade-row','Renegade row'], 'Dumbbell floor press':['dumbbell-floor-press','Floor press'],
- 'Arnold press':['arnold-dumbbell-press','Arnold press'], 'Dumbbell thruster':['dumbbell-thruster','Thruster'], 'Dumbbell pullover':['dumbbell-pull-over','Pullover'],
- 'Dumbbell kickback':['dumbbell-kickbacks','Kickback'], 'Dumbbell sumo squat':['dumbbell-sumo-squat','Sumo squat'], 'Dumbbell step-up':['dumbbell-step-up','Step-up'],
- 'Decline push-up (feet on a chair)':['decline-push-up','Decline push-up'], 'Pike push-up':['pike-push-up','Pike push-up'], 'Inverted row (table or bar)':['inverted-row','Inverted row'],
- 'Diamond push-up':['diamond-push-up','Diamond push-up'],
+ 'Goblet squat':['dumbbell-goblet-squat','Dumbbell goblet squat'], 'Dumbbell floor press':['dumbbell-floor-press','Floor press'], 'Dumbbell row (bent over)':['dumbbell-row','Dumbbell row'],
+ 'Dumbbell Romanian deadlift':['dumbbell-romanian-deadlift','Dumbbell Romanian deadlift'], 'Dumbbell stiff-legged deadlift':['dumbbell-stiff-legged-deadlift','Stiff-legged deadlift'],
+ 'Arnold press':['arnold-dumbbell-press','Arnold press'], 'Reverse lunge (dumbbells)':['reverse-lunge','Reverse lunge, hold the dumbbells at your sides'], 'Renegade row':['renegade-row','Renegade row'],
+ 'Dumbbell thruster':['dumbbell-thruster','Thruster'], 'Dumbbell pullover':['dumbbell-pull-over','Pullover'], 'Dumbbell kickback':['dumbbell-kickbacks','Kickback'],
+ 'Dumbbell sumo squat':['dumbbell-sumo-squat','Sumo squat'], 'Dumbbell step-up':['dumbbell-step-up','Step-up'], 'Bent-over rear delt fly':['dumbbell-rear-delt-raise','Rear delt raise'],
+ 'Seated overhead triceps extension':['seated-tricep-press','Seated triceps press'], 'Decline push-up (feet on a chair)':['decline-push-up','Decline push-up'],
+ 'Downward dog push-up':['downward-dog-push-up','Downward dog push-up'], 'Pike push-up':['pike-push-up','Pike push-up'], 'Diamond push-up':['diamond-push-up','Diamond push-up'],
+ 'Kettlebell goblet squat':['goblet-squat','Kettlebell goblet squat'], 'Kettlebell swing':['kettlebell-swing','Kettlebell swing'], 'Kettlebell row':['kettlebell-row','Kettlebell row'],
+ 'Single-arm kettlebell press':['single-arm-kettlebell-shoulder-press','Single-arm kettlebell press'], 'Single-leg kettlebell deadlift':['single-leg-kettlebell-deadlift','Single-leg kettlebell deadlift'],
+ 'Kettlebell sumo squat':['kettlebell-sumo-squat','Kettlebell sumo squat'], 'Kettlebell halo':['kettlebell-halo','Kettlebell halo'], 'Reverse lunge (kettlebell at the chest)':['reverse-lunge','Reverse lunge, hold the bell at your chest'],
  'Band squat':['handle-band-squat','Band squat'], 'Band chest press':['loop-band-standing-chest-press','Standing band chest press'], 'Band row':['loop-band-seated-row','Seated band row'],
  'Band Romanian deadlift':['loop-band-romanian-deadlift','Band Romanian deadlift'], 'Band lateral raise':['handle-band-lateral-raise','Band lateral raise'], 'Band good morning':['loop-band-good-morning','Band good morning'],
  'Band shoulder press':['handle-band-shoulder-press','Band shoulder press'], 'Band lat pulldown':['handle-band-lat-pulldown','Band lat pulldown'], 'Band curl':['handle-band-bicep-curl','Band curl'],
  'Band glute bridge':['mini-loop-band-glute-bridge','Band glute bridge'], 'Band fly':['handle-band-pec-fly','Band chest fly'], 'Band face pull':['loop-band-face-pull','Band face pull'],
- 'Band hammer curl':['loop-band-hammer-curl','Band hammer curl'],
- 'Reverse lunge':['reverse-lunge','Reverse lunge'], 'Step-up (stairs)':['step-up','Step-up'], 'Bodyweight squat':['air-squats','Air squat'],
- 'Single-leg Romanian deadlift (bodyweight)':['single-leg-romanian-deadlift','Single-leg RDL'], 'Jump squat':['jump-squat','Jump squat'], 'Superman hold':['superman','Superman'],
- 'Single-leg glute bridge':['single-leg-glute-bridge','Single-leg glute bridge'], 'Chair dip':['bench-dip','Bench dip'], 'Jumping lunge':['alternating-lunge-jumps','Alternating lunge jumps']
+ 'Band hammer curl':['loop-band-hammer-curl','Band hammer curl'], 'Band straight-arm pulldown':['handle-band-straight-arm-pulldown','Band straight-arm pulldown'], 'Band overhead triceps extension':['handle-band-tricep-extension','Band triceps extension'],
+ 'Side-lying leg raise (ankle weights)':['side-leg-raises','Side leg raise'], 'Fire hydrant (ankle weights)':['fire-hydrant-circle','Fire hydrant circle'],
+ 'Bodyweight squat':['air-squats','Air squat'], 'Reverse lunge':['reverse-lunge','Reverse lunge'], 'Step-up (stairs)':['step-up','Step-up'], 'Single-leg Romanian deadlift (bodyweight)':['single-leg-romanian-deadlift','Single-leg RDL'],
+ 'Jump squat':['jump-squat','Jump squat'], 'Jumping lunge':['alternating-lunge-jumps','Alternating lunge jumps'], 'Superman hold':['superman','Superman'], 'Superman with scaption':['superman-with-scaption','Superman with scaption'],
+ 'Alternating superman':['alternating-superman','Alternating superman'], 'Single-leg glute bridge':['single-leg-glute-bridge','Single-leg glute bridge'], 'Chair dip':['bench-dip','Bench dip, done on a chair'],
+ 'Side plank':['side-bridge','Side plank'], 'Bird dog':['bird-dog','Bird dog'], 'Mountain climber':['mountain-climber','Mountain climber'], 'Lying leg raise':['leg-raise','Leg raise'],
+ 'Child pose':['child-s-pose',"Child's pose"], 'Cat cow':['cat-cow','Cat cow'], 'Downward dog':['downward-dog','Downward dog'], 'Pigeon pose':['pigeon-pose','Pigeon pose'],
+ 'Seated forward fold':['seated-forward-bend','Seated forward bend'], 'Boat pose':['v-sit','V-sit, the boat pose']
 });
-// Pages outside Fitbod: [full address, source, title]
-const YWA='https://yogawithadriene.com/';
-const VIDEO={
- 'Dumbbell deadlift':['https://www.crossfit.com/essentials/the-dumbbell-deadlift','CrossFit','Dumbbell deadlift'],
- 'Reverse lunge (dumbbells)':['https://sweat.com/exercises/dumbbell-reverse-lunge','Sweat','Dumbbell reverse lunge'],
- 'Side plank':['https://www.nasm.org/resource-center/exercise-library/side-plank','NASM','Side plank'],
- 'Dumbbell floor fly':['https://www.puregym.com/exercises/chest/chest-fly/dumbbell-floor-fly/','PureGym','Dumbbell floor fly'],
- 'Towel hamstring curl (slider)':['https://www.trainwell.net/exercises/slider-hamstring-curl','trainwell','Slider hamstring curl'],
- 'Band pull-apart':['https://www.muscleandstrength.com/exercises/band-pull-apart','Muscle & Strength','Band pull-apart'],
- 'Band overhead triceps extension':['https://fitwill.app/exercise/11542/band-high-pulley-overhead-triceps-extension/','Fitwill','Band overhead triceps extension'],
- 'Band pushdown':['https://www.trainwell.net/exercises/band-tricep-pushdown','trainwell','Band triceps pushdown'],
- 'Towel row (door)':['https://www.strengthlog.com/towel-row/','StrengthLog','Towel row'],
- 'Towel curl (door)':['https://fitwill.app/exercise/11233/doorway-biceps-curl/','Fitwill','Doorway biceps curl'],
- 'Wide push-up':['https://www.muscleandstrength.com/exercises/wide-grip-push-ups.html','Muscle & Strength','Wide grip push-up'],
- 'Prone Y-T raise':['https://www.acefitness.org/education-and-resources/lifestyle/exercise-library/249/prone-scapular-shoulder-stabilization-series','ACE','Prone I, Y, T series'],
- 'Jumping jacks':['https://www.nasm.org/resource-center/exercise-library/jumping-jacks','NASM','Jumping jacks'],
- 'Sun salutations':[YWA+'sun-salutation-b-surya-namaskara-b/','Yoga With Adriene','Sun Salutation B'],
- 'Warrior 1 and 2':[YWA+'warrior-i-pose/','Yoga With Adriene','Warrior I',YWA+'warrior-ii-pose/','Warrior II'],
- 'Chair pose':[YWA+'chair-pose-utktasana/','Yoga With Adriene','Chair pose'],
- 'Tree pose':[YWA+'tree-pose/','Yoga With Adriene','Tree pose'],
- 'Child pose':[YWA+'extended-childs-pose/','Yoga With Adriene','Extended child pose'],
- 'Cat cow':[YWA+'cat-cow-pose/','Yoga With Adriene','Cat-cow'],
- 'Pigeon pose':[YWA+'pigeon-pose/','Yoga With Adriene','Pigeon pose'],
- 'Plank to downward dog':[YWA+'downward-facing-dog/','Yoga With Adriene','Downward dog'],
- 'Bridge pose':[YWA+'bridge-pose/','Yoga With Adriene','Bridge pose'],
- 'Cobra':[YWA+'cobra-pose-foundations-of-yoga','Yoga With Adriene','Cobra pose'],
- 'Low lunge with twist':['https://gaia.com/article/revolved-lunge','Gaia','Revolved lunge'],
- 'Seated forward fold':['https://www.yogamatters.com/blogs/pose-library/seated-forward-fold-paschimottanasana','Yogamatters','Seated forward fold'],
- 'Happy baby':['https://www.yogajournal.com/poses/happy-baby-pose','Yoga Journal','Happy baby'],
- 'Boat pose':['https://yogainternational.com/article/view/boat-pose','Yoga International','Boat pose'],
- 'Legs up the wall':['https://www.yogajournal.com/poses/legs-up-the-wall-pose-2/','Yoga Journal','Legs up the wall'],
- 'Thread the needle':['https://www.yogamatters.com/blogs/pose-library/thread-the-needle-pose-parsva-balasana','Yogamatters','Thread the needle']
+// Drawn pictures for moves Fitbod does not cover. Joints: h head, n shoulders, p hips, k/f knee and foot, e/w elbow and wrist (1 near side, 2 far side).
+const PIC_STAND={h:[50,10],n:[50,17],p:[50,36],k1:[51,49],f1:[52,62],k2:[49,49],f2:[48,62],e1:[51,27],w1:[52,36],e2:[49,27],w2:[48,36]};
+const PIC_STANDF={h:[50,10],n:[50,17],p:[50,36],k1:[52,49],f1:[53,62],k2:[48,49],f2:[47,62],e1:[54,27],w1:[55,36],e2:[46,27],w2:[45,36],front:1};
+const PIC_TABLE={h:[28,37],n:[35,40],p:[62,40],k1:[62,62],f1:[78,62],k2:[60,62],f2:[76,62],e1:[35,51],w1:[35,62],e2:[37,51],w2:[37,62]};
+const PIC_BRIDGE_DOWN={h:[18,57],n:[25,58],p:[48,58],k1:[60,45],f1:[66,62],k2:[59,46],f2:[65,62],e1:[34,61],w1:[42,61],e2:[33,61],w2:[41,61],mat:1};
+const PIC_BRIDGE_UP={h:[20,57],n:[27,57],p:[48,42],k1:[60,40],f1:[66,62],k2:[59,41],f2:[65,62],e1:[35,61],w1:[43,61],e2:[34,61],w2:[42,61],mat:1};
+const PICS={
+ 'Sun salutations':{cap:'Arms up, fold forward, step back to downward dog, flow back up',f:[
+   {h:[50,11],n:[50,18],p:[50,36],k1:[50,49],f1:[51,62],k2:[50,49],f2:[49,62],e1:[52,9],w1:[54,1],e2:[48,9],w2:[46,1]},
+   {h:[59,56],n:[58,49],p:[48,34],k1:[49,48],f1:[50,62],k2:[48,48],f2:[49,62],e1:[59,56],w1:[58,62],e2:[57,56],w2:[56,62]},
+   {h:[66,53],n:[63,47],p:[48,28],k1:[40,45],f1:[32,62],k2:[41,45],f2:[34,62],e1:[66,54],w1:[70,62],e2:[65,54],w2:[68,62],mat:1}]},
+ 'Warrior 1 and 2':{cap:'Warrior 2 (arms wide, front knee over the ankle), then Warrior 1 (hips forward, arms up)',f:[
+   {h:[50,10],n:[50,17],p:[50,36],k1:[62,46],f1:[66,62],k2:[40,49],f2:[32,62],e1:[61,17],w1:[73,17],e2:[39,17],w2:[27,17],front:1,mat:1},
+   {h:[48,10],n:[48,17],p:[48,37],k1:[60,47],f1:[62,62],k2:[38,49],f2:[28,62],e1:[49,8],w1:[50,0],e2:[47,8],w2:[46,0],mat:1}]},
+ 'Chair pose':{cap:'Sit back as if into a chair, weight in the heels, arms up',f:[PIC_STAND,
+   {h:[50,17],n:[47,24],p:[38,44],k1:[56,46],f1:[55,62],k2:[55,47],f2:[54,62],e1:[51,15],w1:[55,6],e2:[50,16],w2:[54,7]}]},
+ 'Tree pose':{cap:'Foot on the inner calf or thigh, never on the knee; hands at the chest, then overhead',f:[
+   {h:[50,10],n:[50,17],p:[50,36],k2:[50,49],f2:[50,62],k1:[63,44],f1:[52,46],e1:[56,25],w1:[51,22],e2:[44,25],w2:[49,22],front:1},
+   {h:[50,10],n:[50,17],p:[50,36],k2:[50,49],f2:[50,62],k1:[63,44],f1:[52,46],e1:[54,8],w1:[51,0],e2:[46,8],w2:[49,0],front:1}]},
+ 'Low lunge with twist':{cap:'Back knee on the mat (a yoga block under the hand helps), then open the chest and reach up',f:[
+   {h:[68,27],n:[64,32],p:[52,49],k1:[68,46],f1:[70,62],k2:[38,61],f2:[24,62],e1:[63,47],w1:[62,62],e2:[65,47],w2:[64,62],mat:1,block:[60,58]},
+   {h:[64,29],n:[60,34],p:[52,49],k1:[68,46],f1:[70,62],k2:[38,61],f2:[24,62],e2:[62,48],w2:[62,58],e1:[60,22],w1:[60,10],mat:1,block:[60,58]}]},
+ 'Happy baby':{cap:'On your back, hold the outside of the feet, knees towards the armpits',f:[
+   {h:[20,57],n:[27,58],p:[50,58],k1:[52,42],f1:[60,30],k2:[47,42],f2:[54,30],e1:[40,48],w1:[58,32],e2:[37,49],w2:[53,32],mat:1}]},
+ 'Bridge pose':{cap:'Feet hip width, press the hips up, hold',f:[PIC_BRIDGE_DOWN,PIC_BRIDGE_UP]},
+ 'Glute bridge':{cap:'Drive through the heels, squeeze at the top for 2 seconds',f:[PIC_BRIDGE_DOWN,PIC_BRIDGE_UP]},
+ 'Glute bridge (dumbbell on hips)':{cap:'Dumbbell across the hips, drive through the heels, squeeze 2 seconds',f:[Object.assign({db:1},PIC_BRIDGE_DOWN),Object.assign({db:1},PIC_BRIDGE_UP)]},
+ 'Legs up the wall':{cap:'Hips close to the wall, legs resting up it, arms relaxed',f:[
+   {h:[18,57],n:[25,58],p:[66,58],k1:[68,42],f1:[69,24],k2:[67,42],f2:[68,24],e1:[33,61],w1:[42,61],e2:[32,61],w2:[40,61],mat:1,wall:72}]},
+ 'Thread the needle':{cap:'From hands and knees, slide one arm under the other and rest the shoulder down',f:[PIC_TABLE,
+   {h:[33,58],n:[40,56],p:[62,40],k1:[62,62],f1:[78,62],k2:[60,62],f2:[76,62],e1:[48,59],w1:[56,61],e2:[44,50],w2:[44,62],mat:1}]},
+ 'Cobra':{cap:'Hips stay down, elbows bent and close, lift the chest',f:[
+   {h:[20,56],n:[27,58],p:[52,59],k1:[68,60],f1:[84,61],k2:[68,61],f2:[84,62],e1:[36,60],w1:[29,61],e2:[35,61],w2:[28,62],mat:1},
+   {h:[26,40],n:[32,46],p:[52,59],k1:[68,60],f1:[84,61],k2:[68,61],f2:[84,62],e1:[38,54],w1:[33,61],e2:[37,55],w2:[32,62],mat:1}]},
+ 'Donkey kick (ankle weights)':{cap:'Ankle weight on, hands under shoulders, knee bent, push the foot to the ceiling',f:[
+   Object.assign({cuff:1,mat:1},PIC_TABLE),
+   Object.assign({cuff:1,mat:1},PIC_TABLE,{k1:[80,40],f1:[80,22]})]},
+ 'Jumping jacks':{cap:'Jump the feet wide as the arms go up, land soft',f:[PIC_STANDF,
+   {h:[50,10],n:[50,17],p:[50,36],k1:[58,49],f1:[64,62],k2:[42,49],f2:[36,62],e1:[58,9],w1:[60,1],e2:[42,9],w2:[40,1],front:1}]}
 };
+function picSVG(name){ const d=PICS[name]; if(!d) return ''; const W=d.f.length*100;
+  const pt=(q)=>q.join(','), L=(...a)=>`<polyline points="${a.filter(Boolean).map(pt).join(' ')}"/>`;
+  let g='';
+  d.f.forEach((f,i)=>{ const x=i*100; let fr='';
+    if(f.mat) fr+=`<rect class="mat" x="8" y="62.6" width="84" height="2.4" rx="1"/>`;
+    if(f.wall) fr+=`<line class="wall" x1="${f.wall}" y1="12" x2="${f.wall}" y2="63"/>`;
+    if(f.block) fr+=`<rect class="prop" x="${f.block[0]-4}" y="${f.block[1]}" width="8" height="5" rx="1"/>`;
+    fr+=`<g class="pf${f.front?'':' far'}">${L(f.p,f.k2,f.f2)}${L(f.n,f.e2,f.w2)}</g><g class="pf">${L(f.n,f.p)}${L(f.p,f.k1,f.f1)}${L(f.n,f.e1,f.w1)}<circle cx="${f.h[0]}" cy="${f.h[1]}" r="4.6"/></g>`;
+    if(f.db) fr+=`<g class="prop"><rect x="${f.p[0]-9}" y="${f.p[1]-5}" width="18" height="3" rx="1"/><rect x="${f.p[0]-11}" y="${f.p[1]-7.5}" width="4" height="8" rx="1"/><rect x="${f.p[0]+7}" y="${f.p[1]-7.5}" width="4" height="8" rx="1"/></g>`;
+    if(f.cuff) fr+=`<rect class="cuff" x="${f.f1[0]-3.5}" y="${f.f1[1]-(f.f1[1]<60?1:5)}" width="7" height="4" rx="1.5"/>`;
+    g+=`<g transform="translate(${x},0)">${fr}</g>`;
+    if(i<d.f.length-1) g+=`<polyline class="arr" points="${x+95},26 ${x+100},31 ${x+95},36"/>`; });
+  return `<svg class="expic${d.f.length===1?' one':''}" viewBox="0 -4 ${W} 70" role="img" aria-label="${name}: ${d.cap}"><line class="floor" x1="0" y1="62.9" x2="${W}" y2="62.9"/>${g}</svg>`; }
 const VIDEO_SKIP=/walk|hike|your sport/i;
 const demoLink=(href,txt,alt)=>`<a class="demo${alt?' alt':''}" href="${href}" target="_blank" rel="noopener">${txt}</a>`;
 const demoHtml=(name)=>{
   const d=DEMO[name];
   if(d){ const a=DEMO2[name]; return `<div class="demos">${demoLink(FITBOD+d[0],'▶ Form guide')}${a?demoLink(FITBOD+a[0],a[1],1):''}<small class="dsrc">Fitbod · ${d[1]}</small></div>`; }
-  const v=VIDEO[name];
-  if(v) return `<div class="demos">${demoLink(v[0],'▶ Form guide')}${v[3]?demoLink(v[3],v[4],1):''}<small class="dsrc">${v[1]} · ${v[2]}</small></div>`;
+  if(PICS[name]) return `<div class="demos pic">${picSVG(name)}<small class="dsrc">${PICS[name].cap}</small></div>`;
   return '';
 };
 
@@ -1349,31 +1377,31 @@ const SCHEME={ lose:{cs:3,cr:'10-12',is:3,ir:'12-15',rest:[60,45],note:'Lose fat
 const LEVELS={new:'First weeks: learn each movement with a light weight you could do 5 more reps with. One set fewer than listed. Form before load.', some:'You know the lifts: use the listed sets, keep 1 or 2 reps in reserve, add weight when every set hits the top of the range.', regular:'Push the top set close to failure, log everything, add 2.5 kg (upper) or 5 kg (lower) the week after you hit the top of the range.'};
 // swaps when there is no gym: dumbbells at home, bands, or just the body
 const SWAP={
- 'Barbell or dumbbell bench press':{db:'Dumbbell floor press',bw:'Push-up',bands:'Band chest press'},
- 'Incline dumbbell press':{db:'Push-up',bw:'Pike push-up',bands:'Band fly'},
- 'Chest-supported machine fly or cable fly':{db:'Dumbbell floor fly',bw:'Wide push-up',bands:'Band fly'},
- 'Push-ups ({p2}: incline on a bench)':{db:'Push-up',bw:'Push-up',bands:'Push-up'},
- 'Rope triceps pushdown':{db:'Overhead triceps extension',bw:'Chair dip',bands:'Band pushdown'},
- 'Lat pulldown (wide grip)':{db:'Dumbbell row (bent over)',bw:'Inverted row (table or bar)',bands:'Band lat pulldown'},
- 'Seated cable row':{db:'Dumbbell row (bent over)',bw:'Inverted row (table or bar)',bands:'Band row'},
- 'One-arm dumbbell row':{db:'One-arm dumbbell row',bw:'Towel row (door)',bands:'Band row'},
- 'Face pulls':{db:'Rear delt fly (machine or bent over)',bw:'Prone Y-T raise',bands:'Band pull-apart'},
- 'Dumbbell bicep curl':{db:'Dumbbell bicep curl',bw:'Towel curl (door)',bands:'Band curl'},
- 'Hammer curl':{db:'Hammer curl',bw:'Towel curl (door)',bands:'Band hammer curl'},
- 'EZ bar or dumbbell curl':{db:'Dumbbell bicep curl',bw:'Towel curl (door)',bands:'Band curl'},
- 'Barbell back squat or leg press':{db:'Goblet squat',bw:'Bodyweight squat',bands:'Band squat'},
- 'Walking lunges':{db:'Reverse lunge (dumbbells)',bw:'Reverse lunge',bands:'Reverse lunge'},
- 'Leg extension':{db:'Goblet squat, slow 3 sec down',bw:'Wall sit',bands:'Band leg extension'},
- 'Standing calf raise':{db:'Standing calf raise',bw:'Standing calf raise',bands:'Standing calf raise'},
- 'Seated dumbbell shoulder press':{db:'Seated dumbbell shoulder press',bw:'Pike push-up',bands:'Band shoulder press'},
- 'Dumbbell lateral raise':{db:'Dumbbell lateral raise',bw:'Pike push-up',bands:'Band lateral raise'},
- 'Rear delt fly (machine or bent over)':{db:'Rear delt fly (machine or bent over)',bw:'Prone Y-T raise',bands:'Band pull-apart'},
- 'Overhead triceps extension':{db:'Overhead triceps extension',bw:'Chair dip',bands:'Band pushdown'},
- 'Cable or dumbbell shrug':{db:'Cable or dumbbell shrug',bw:'Superman hold',bands:'Band shrug'},
- 'Romanian deadlift (barbell or dumbbell)':{db:'Dumbbell Romanian deadlift',bw:'Single-leg Romanian deadlift (bodyweight)',bands:'Band Romanian deadlift'},
- 'Hip thrust or glute bridge':{db:'Glute bridge (dumbbell on hips)',bw:'Glute bridge',bands:'Band glute bridge'},
- 'Lying or seated leg curl':{db:'Single-leg glute bridge',bw:'Single-leg glute bridge',bands:'Band leg curl'},
- 'Bulgarian split squat':{db:'Bulgarian split squat',bw:'Bulgarian split squat',bands:'Bulgarian split squat'},
+ 'Barbell or dumbbell bench press':{db:'Dumbbell floor press',kb:'Push-up',bw:'Push-up',bands:'Band chest press'},
+ 'Incline dumbbell press':{db:'Push-up',kb:'Push-up',bw:'Pike push-up',bands:'Band fly'},
+ 'Chest-supported machine fly or cable fly':{db:'Downward dog push-up',kb:'Downward dog push-up',bw:'Downward dog push-up',bands:'Band fly'},
+ 'Push-ups ({p2}: incline on a bench)':{db:'Push-up',kb:'Push-up',bw:'Push-up',bands:'Push-up'},
+ 'Rope triceps pushdown':{db:'Dumbbell kickback',kb:'Chair dip',bw:'Chair dip',bands:'Band overhead triceps extension'},
+ 'Lat pulldown (wide grip)':{db:'Dumbbell row (bent over)',kb:'Kettlebell row',bw:'Superman with scaption',bands:'Band lat pulldown'},
+ 'Seated cable row':{db:'Dumbbell row (bent over)',kb:'Kettlebell row',bw:'Superman hold',bands:'Band row'},
+ 'One-arm dumbbell row':{db:'One-arm dumbbell row',kb:'Kettlebell row',bw:'Superman hold',bands:'Band row'},
+ 'Face pulls':{db:'Bent-over rear delt fly',kb:'Band face pull',bw:'Superman with scaption',bands:'Band face pull'},
+ 'Dumbbell bicep curl':{db:'Dumbbell bicep curl',kb:'Band curl',bw:'Alternating superman',bands:'Band curl'},
+ 'Hammer curl':{db:'Hammer curl',kb:'Band hammer curl',bw:'Alternating superman',bands:'Band hammer curl'},
+ 'EZ bar or dumbbell curl':{db:'Dumbbell bicep curl',kb:'Band curl',bw:'Alternating superman',bands:'Band curl'},
+ 'Barbell back squat or leg press':{db:'Goblet squat',kb:'Kettlebell goblet squat',bw:'Bodyweight squat',bands:'Band squat'},
+ 'Walking lunges':{db:'Reverse lunge (dumbbells)',kb:'Reverse lunge (kettlebell at the chest)',bw:'Reverse lunge',bands:'Reverse lunge'},
+ 'Leg extension':{db:'Goblet squat',kb:'Kettlebell goblet squat',bw:'Jump squat',bands:'Band squat'},
+ 'Standing calf raise':{db:'Standing calf raise',kb:'Standing calf raise',bw:'Standing calf raise',bands:'Standing calf raise'},
+ 'Seated dumbbell shoulder press':{db:'Seated dumbbell shoulder press',kb:'Single-arm kettlebell press',bw:'Pike push-up',bands:'Band shoulder press'},
+ 'Dumbbell lateral raise':{db:'Dumbbell lateral raise',kb:'Kettlebell halo',bw:'Downward dog push-up',bands:'Band lateral raise'},
+ 'Rear delt fly (machine or bent over)':{db:'Bent-over rear delt fly',kb:'Band face pull',bw:'Superman with scaption',bands:'Band face pull'},
+ 'Overhead triceps extension':{db:'Seated overhead triceps extension',kb:'Chair dip',bw:'Chair dip',bands:'Band overhead triceps extension'},
+ 'Cable or dumbbell shrug':{db:'Cable or dumbbell shrug',kb:'Kettlebell halo',bw:'Superman hold',bands:'Band face pull'},
+ 'Romanian deadlift (barbell or dumbbell)':{db:'Dumbbell Romanian deadlift',kb:'Single-leg kettlebell deadlift',bw:'Single-leg Romanian deadlift (bodyweight)',bands:'Band Romanian deadlift'},
+ 'Hip thrust or glute bridge':{db:'Glute bridge (dumbbell on hips)',kb:'Kettlebell swing',bw:'Glute bridge',bands:'Band glute bridge'},
+ 'Lying or seated leg curl':{db:'Single-leg glute bridge',kb:'Single-leg glute bridge',bw:'Single-leg glute bridge',bands:'Donkey kick (ankle weights)'},
+ 'Bulgarian split squat':{db:'Bulgarian split squat',kb:'Bulgarian split squat',bw:'Bulgarian split squat',bands:'Bulgarian split squat'},
 };
 // cues and muscles for the swap exercises (gym ones are in MUSCLES already)
 const SWAPINFO={
@@ -1382,8 +1410,8 @@ const SWAPINFO={
  'Pike push-up':['Hips high, head towards the floor between the hands, shoulders do the work',['shoulders','triceps']],
  'Wide push-up':['Hands wider than shoulders, slow 2 sec down',['chest','shoulders']],
  'Dumbbell floor fly':['Slight bend in the elbows, squeeze the chest at the top',['chest']],
- 'Chair dip':['Hands on a chair behind you, elbows straight back, go to 90 degrees',['triceps','chest']],
- 'Dumbbell row (bent over)':['Hinge to 45 degrees, flat back, pull to the hips, squeeze 1 sec',['back','biceps']],
+ 'Chair dip':['Chair against the wall, hands on the edge behind you, elbows straight back, go to 90 degrees',['triceps','chest']],
+ 'Dumbbell row (bent over)':['Hinge to 45 degrees (or one hand on a chair seat), flat back, pull to the hips, squeeze 1 sec',['back','biceps']],
  'Inverted row (table or bar)':['Under a sturdy table or bar, body straight, chest to the edge',['back','biceps']],
  'Towel row (door)':['Towel around a door handle, lean back, row chest to hands',['back','biceps']],
  'Towel curl (door)':['Towel around the handle, lean back, curl with the elbows pinned',['biceps']],
@@ -1403,8 +1431,8 @@ const SWAPINFO={
  'Band chest press':['Band behind the back, press forward and in',['chest','triceps']],
  'Band fly':['Band behind the back, arms wide to together',['chest']],
  'Band pushdown':['Band on a door anchor above head, elbows pinned',['triceps']],
- 'Band lat pulldown':['Band anchored high, pull elbows to the hips',['back','biceps']],
- 'Band row':['Band around the feet, pull to the stomach, squeeze',['back','biceps']],
+ 'Band lat pulldown':['Kneel tall, band overhead with hands wide, pull it apart and down until it touches the upper chest',['back','biceps']],
+ 'Band row':['Sit on the mat, band around the feet, pull to the stomach, squeeze',['back','biceps']],
  'Band pull-apart':['Arms straight, pull the band apart to the chest',['shoulders','traps','back']],
  'Band curl':['Stand on the band, strict curl',['biceps']],
  'Band hammer curl':['Stand on the band, thumbs up',['biceps','forearms']],
@@ -1443,7 +1471,7 @@ const SWAPINFO={
  'Renegade row':['Push-up position on the dumbbells, row one, keep the hips square',['back','abs','biceps']],
  'Dumbbell deadlift':['Dumbbells outside the feet, hips back, stand tall and squeeze',['hamstrings','glutes','lowerback','quads']],
  'Arnold press':['Start palms facing you, rotate out as you press',['shoulders','triceps']],
- 'Dumbbell pullover':['Lie on the floor or a bench, arms slightly bent, pull from behind the head to above the chest',['back','chest']],
+ 'Dumbbell pullover':['Lie on the mat, arms slightly bent, pull from behind the head to above the chest',['back','chest']],
  'Dumbbell kickback':['Hinge, elbow pinned high, straighten the arm and squeeze',['triceps']],
  'Dumbbell step-up':['Full foot on the chair or step, drive through the heel, slow down',['quads','glutes']],
  'Dumbbell sumo squat':['Wide stance, toes out, dumbbell hanging between the legs',['glutes','quads','hamstrings']],
@@ -1463,6 +1491,32 @@ const SWAPINFO={
  'Mountain climbers':['Hips low, knees drive fast, 30 sec',['abs','quads','shoulders']],
  'Jumping jacks':['30 sec, land soft',['calves','shoulders']],
 };
+Object.assign(SWAPINFO,{
+ 'Dumbbell stiff-legged deadlift':['Legs nearly straight, hips back, dumbbells close to the legs, flat back',['hamstrings','glutes','lowerback']],
+ 'Bulgarian split squat':['Back foot on a chair behind you, drop the back knee straight down, front heel stays down',['quads','glutes']],
+ 'Downward dog push-up':['From downward dog, swoop the chest down between the hands and push back up',['shoulders','chest','triceps']],
+ 'Bent-over rear delt fly':['Hinge forward, slight bend in the elbows, lift out to the sides, squeeze the upper back',['shoulders','back']],
+ 'Seated overhead triceps extension':['Sit tall on a chair, one dumbbell in both hands behind the head, straighten the arms',['triceps']],
+ 'Dumbbell step-up':['Full foot on the bottom stair or a sturdy chair against the wall, drive through the heel',['quads','glutes']],
+ 'Kettlebell goblet squat':['Hold the bell by the horns at the chest, sit between the heels, chest up',['quads','glutes','abs']],
+ 'Kettlebell swing':['Hinge, hike the bell back, snap the hips to float it to chest height. Hips do the work, not the arms',['glutes','hamstrings','lowerback','shoulders']],
+ 'Kettlebell row':['One hand on a chair seat, flat back, pull the bell to the hip',['back','biceps']],
+ 'Single-arm kettlebell press':['Bell resting on the forearm at the shoulder, press straight up, ribs down. Sit on a chair if the ceiling is low',['shoulders','triceps']],
+ 'Single-leg kettlebell deadlift':['Bell in the opposite hand, hinge on one leg, back leg long, stand tall',['hamstrings','glutes','abs']],
+ 'Kettlebell sumo squat':['Wide stance, toes out, bell hanging between the legs, sit straight down',['glutes','quads','hamstrings']],
+ 'Kettlebell halo':['Circle the bell around the head slowly, elbows close, ribs down. Both directions',['shoulders','abs']],
+ 'Reverse lunge (kettlebell at the chest)':['Bell at the chest, step back, back knee to 2 inches off the floor',['quads','glutes','hamstrings']],
+ 'Band straight-arm pulldown':['Band anchored high (closed door anchor), arms straight, sweep the hands to the thighs',['back']],
+ 'Band overhead triceps extension':['Stand on the band, hands behind the head, straighten the arms overhead',['triceps']],
+ 'Side-lying leg raise (ankle weights)':['Ankle weight on, lie on your side, lift the top leg slowly, toes forward',['glutes']],
+ 'Fire hydrant (ankle weights)':['Ankle weight on, on hands and knees, lift the bent knee out to the side, small circles',['glutes']],
+ 'Donkey kick (ankle weights)':['Ankle weight on, on hands and knees, keep the knee bent and push the foot to the ceiling',['glutes','hamstrings']],
+ 'Superman with scaption':['Face down, arms in a Y, lift the chest and arms, squeeze the shoulder blades',['back','shoulders','lowerback']],
+ 'Alternating superman':['Face down, lift the opposite arm and leg, switch, slow',['lowerback','glutes','back']],
+ 'Lying leg raise':['Hands under the hips, legs straight, lower slowly without arching',['abs']],
+ 'Mountain climber':['Hips low, knees drive fast, 30 sec',['abs','quads','shoulders']],
+ 'Downward dog':['Hips high, heels reaching down, long spine, 5 breaths',['hamstrings','shoulders','calves']],
+});
 Object.keys(SWAPINFO).forEach(k=>{ if(!MUSCLES[k]) MUSCLES[k]=SWAPINFO[k][1]; });
 Object.assign(DEMO,{ 'Push-up':['push-up','Push up'], 'Dumbbell row (bent over)':['dumbbell-row','Dumbbell row'], 'Dumbbell Romanian deadlift':['romanian-deadlift','Romanian deadlift'], 'Glute bridge (dumbbell on hips)':['barbell-hip-thrust','Hip thrust'], 'Glute bridge':['barbell-hip-thrust','Hip thrust'], 'Standing calf raise':['calf-raise','Calf raise'] });
 const DAYSETS={1:[0],2:[0,3],3:[0,2,4],4:[0,1,3,4],5:[0,1,2,3,4],6:[0,1,2,3,4,5],7:[0,1,2,3,4,5,6]};
@@ -1478,35 +1532,60 @@ const GYMDAYS={
  pull:{name:'Pull',ex:[['Lat pulldown (wide grip)','c'],['Seated cable row','c'],['One-arm dumbbell row','c'],['Face pulls','i'],['Dumbbell bicep curl','i'],['Hammer curl','i']]},
  legs:{name:'Legs',ex:[['Barbell back squat or leg press','c'],['Romanian deadlift (barbell or dumbbell)','c'],['Walking lunges','c'],['Lying or seated leg curl','i'],['Standing calf raise','i']]},
 };
-// v18.2: home weeks are built from a home library instead of straight swaps, so a dumbbell week has the variety of a gym week.
+// v18.3: home weeks for a home with chairs, a mat and yoga blocks: no bench, bar, door anchor or table needed.
+// Dumbbell names are the base; HOMEALT gives the kettlebell (kb), bands with ankle weights (bands) and bodyweight (bw) version.
 const HOMEDAYS={
  fullA:{name:'Full body A',ex:[['Goblet squat','c'],['Dumbbell floor press','c'],['Dumbbell row (bent over)','c'],['Dumbbell Romanian deadlift','c'],['Dumbbell lateral raise','i'],['Dead bug','i']]},
- fullB:{name:'Full body B',ex:[['Dumbbell deadlift','c'],['Arnold press','c'],['Reverse lunge (dumbbells)','c'],['Renegade row','c'],['Dumbbell bicep curl','i'],['Standing calf raise','i']]},
+ fullB:{name:'Full body B',ex:[['Dumbbell stiff-legged deadlift','c'],['Arnold press','c'],['Reverse lunge (dumbbells)','c'],['Renegade row','c'],['Dumbbell bicep curl','i'],['Standing calf raise','i']]},
  fullC:{name:'Full body C',ex:[['Dumbbell thruster','c'],['Push-up','c'],['Bulgarian split squat','c'],['Dumbbell pullover','c'],['Glute bridge (dumbbell on hips)','i'],['Side plank','i']]},
  upperA:{name:'Upper A',ex:[['Dumbbell floor press','c'],['Dumbbell row (bent over)','c'],['Arnold press','c'],['Dumbbell pullover','c'],['Dumbbell lateral raise','i'],['Dumbbell kickback','i'],['Dumbbell bicep curl','i']]},
- lowerA:{name:'Lower A',ex:[['Goblet squat','c'],['Dumbbell Romanian deadlift','c'],['Reverse lunge (dumbbells)','c'],['Towel hamstring curl (slider)','i'],['Standing calf raise','i']]},
- upperB:{name:'Upper B',ex:[['Push-up','c'],['Renegade row','c'],['Dumbbell floor fly','i'],['Rear delt fly (machine or bent over)','i'],['Hammer curl','i'],['Overhead triceps extension','i']]},
- lowerB:{name:'Lower B',ex:[['Dumbbell deadlift','c'],['Bulgarian split squat','c'],['Dumbbell sumo squat','c'],['Glute bridge (dumbbell on hips)','i'],['Dumbbell step-up','i']]},
+ lowerA:{name:'Lower A',ex:[['Goblet squat','c'],['Dumbbell Romanian deadlift','c'],['Reverse lunge (dumbbells)','c'],['Single-leg glute bridge','i'],['Standing calf raise','i']]},
+ upperB:{name:'Upper B',ex:[['Push-up','c'],['Renegade row','c'],['Downward dog push-up','i'],['Bent-over rear delt fly','i'],['Hammer curl','i'],['Seated overhead triceps extension','i']]},
+ lowerB:{name:'Lower B',ex:[['Dumbbell stiff-legged deadlift','c'],['Bulgarian split squat','c'],['Dumbbell sumo squat','c'],['Glute bridge (dumbbell on hips)','i'],['Dumbbell step-up','i']]},
  push:{name:'Push',ex:[['Dumbbell floor press','c'],['Arnold press','c'],['Decline push-up (feet on a chair)','c'],['Dumbbell lateral raise','i'],['Dumbbell kickback','i']]},
- pull:{name:'Pull',ex:[['Dumbbell row (bent over)','c'],['Renegade row','c'],['Dumbbell pullover','c'],['Rear delt fly (machine or bent over)','i'],['Dumbbell bicep curl','i'],['Hammer curl','i']]},
- legs:{name:'Legs',ex:[['Goblet squat','c'],['Dumbbell Romanian deadlift','c'],['Reverse lunge (dumbbells)','c'],['Towel hamstring curl (slider)','i'],['Standing calf raise','i']]},
+ pull:{name:'Pull',ex:[['Dumbbell row (bent over)','c'],['Renegade row','c'],['Dumbbell pullover','c'],['Bent-over rear delt fly','i'],['Dumbbell bicep curl','i'],['Hammer curl','i']]},
+ legs:{name:'Legs',ex:[['Goblet squat','c'],['Dumbbell Romanian deadlift','c'],['Reverse lunge (dumbbells)','c'],['Single-leg glute bridge','i'],['Standing calf raise','i']]},
 };
 const HOMEALT={
- 'Goblet squat':{bw:'Bodyweight squat',bands:'Band squat'},'Dumbbell floor press':{bw:'Push-up',bands:'Band chest press'},'Dumbbell row (bent over)':{bw:'Inverted row (table or bar)',bands:'Band row'},
- 'Dumbbell Romanian deadlift':{bw:'Single-leg Romanian deadlift (bodyweight)',bands:'Band Romanian deadlift'},'Dumbbell lateral raise':{bw:'Pike push-up',bands:'Band lateral raise'},'Dead bug':{},
- 'Dumbbell deadlift':{bw:'Glute bridge',bands:'Band good morning'},'Arnold press':{bw:'Pike push-up',bands:'Band shoulder press'},'Reverse lunge (dumbbells)':{bw:'Reverse lunge',bands:'Reverse lunge'},
- 'Renegade row':{bw:'Towel row (door)',bands:'Band lat pulldown'},'Dumbbell bicep curl':{bw:'Towel curl (door)',bands:'Band curl'},'Standing calf raise':{},
- 'Dumbbell thruster':{bw:'Jump squat',bands:'Band squat'},'Push-up':{},'Bulgarian split squat':{},'Dumbbell pullover':{bw:'Superman hold',bands:'Band pull-apart'},'Glute bridge (dumbbell on hips)':{bw:'Single-leg glute bridge',bands:'Band glute bridge'},'Side plank':{},
- 'Dumbbell kickback':{bw:'Diamond push-up',bands:'Band overhead triceps extension'},'Towel hamstring curl (slider)':{},'Dumbbell floor fly':{bw:'Wide push-up',bands:'Band fly'},'Rear delt fly (machine or bent over)':{bw:'Prone Y-T raise',bands:'Band face pull'},
- 'Hammer curl':{bw:'Towel curl (door)',bands:'Band hammer curl'},'Overhead triceps extension':{bw:'Chair dip',bands:'Band overhead triceps extension'},'Dumbbell sumo squat':{bw:'Jumping lunge',bands:'Band squat'},'Dumbbell step-up':{bw:'Step-up (stairs)',bands:'Step-up (stairs)'},
+ 'Goblet squat':{kb:'Kettlebell goblet squat',bands:'Band squat',bw:'Bodyweight squat'},
+ 'Dumbbell floor press':{kb:'Push-up',bands:'Band chest press',bw:'Push-up'},
+ 'Dumbbell row (bent over)':{kb:'Kettlebell row',bands:'Band row',bw:'Superman with scaption'},
+ 'Dumbbell Romanian deadlift':{kb:'Single-leg kettlebell deadlift',bands:'Band Romanian deadlift',bw:'Single-leg Romanian deadlift (bodyweight)'},
+ 'Dumbbell lateral raise':{kb:'Kettlebell halo',bands:'Band lateral raise',bw:'Downward dog push-up'},
+ 'Dead bug':{},
+ 'Dumbbell stiff-legged deadlift':{kb:'Kettlebell swing',bands:'Band good morning',bw:'Glute bridge'},
+ 'Arnold press':{kb:'Single-arm kettlebell press',bands:'Band shoulder press',bw:'Pike push-up'},
+ 'Reverse lunge (dumbbells)':{kb:'Reverse lunge (kettlebell at the chest)',bands:'Reverse lunge',bw:'Reverse lunge'},
+ 'Renegade row':{kb:'Kettlebell row',bands:'Band lat pulldown',bw:'Superman hold'},
+ 'Dumbbell bicep curl':{kb:'Band curl',bands:'Band curl',bw:'Alternating superman'},
+ 'Standing calf raise':{},
+ 'Dumbbell thruster':{kb:'Kettlebell sumo squat',bands:'Band squat',bw:'Jump squat'},
+ 'Push-up':{},
+ 'Bulgarian split squat':{},
+ 'Dumbbell pullover':{kb:'Kettlebell halo',bands:'Superman with scaption',bw:'Bird dog'},
+ 'Glute bridge (dumbbell on hips)':{kb:'Kettlebell swing',bands:'Band glute bridge',bw:'Single-leg glute bridge'},
+ 'Side plank':{},
+ 'Dumbbell kickback':{kb:'Diamond push-up',bands:'Band overhead triceps extension',bw:'Diamond push-up'},
+ 'Single-leg glute bridge':{kb:'Single-leg glute bridge',bands:'Donkey kick (ankle weights)',bw:'Single-leg glute bridge'},
+ 'Downward dog push-up':{},
+ 'Bent-over rear delt fly':{kb:'Band face pull',bands:'Band face pull',bw:'Superman with scaption'},
+ 'Hammer curl':{kb:'Band hammer curl',bands:'Band hammer curl',bw:'Alternating superman'},
+ 'Seated overhead triceps extension':{kb:'Chair dip',bands:'Band overhead triceps extension',bw:'Chair dip'},
+ 'Dumbbell sumo squat':{kb:'Kettlebell sumo squat',bands:'Side-lying leg raise (ankle weights)',bw:'Jumping lunge'},
+ 'Dumbbell step-up':{kb:'Step-up (stairs)',bands:'Fire hydrant (ankle weights)',bw:'Step-up (stairs)'},
  'Decline push-up (feet on a chair)':{},
+};
+// Core finisher at home: floor only
+const HOMECORE={
+  A:{name:'Core finisher A (Mon, Wed, Fri)', ex:[['Plank','Glutes squeezed, ribs down, breathe','3 x 45 sec','3 x 30 sec'],['Side plank','Elbow under the shoulder, hips high','3 x 30 sec each','3 x 20 sec each'],['Dead bug','Lower back glued to the mat, slow','3 x 10 each','3 x 10 each'],['Bird dog','Opposite arm and leg, hold 2 sec, no twisting','3 x 10 each','3 x 10 each']]},
+  B:{name:'Core finisher B (Tue, Thu)', ex:[['Lying leg raise','Lower back pressed down, slow on the way down','3 x 12','3 x 10'],['Russian twist (obliques)','Feet down for {p2}, feet up for {p1}, touch the floor each side','3 x 15 each','3 x 12 each'],['Bicycle crunch','Elbow to opposite knee, slow, exhale on the twist','3 x 15 each','3 x 12 each'],['Mountain climber','Hips low, knees drive, 30 sec','3 x 30 sec','3 x 30 sec']]},
 };
 const SPLITS={1:['fullA'],2:['fullA','fullB'],3:['fullA','fullB','fullC'],4:['upperA','lowerA','upperB','lowerB'],5:null,6:['push','pull','legs','push','pull','legs'],7:['push','pull','legs','push','pull','legs']};
 const HOMESPLIT5=['upperA','lowerA','push','pull','legs'];
-const YOGADAYS=[{name:'Flow and standing',ex:['Sun salutations','Warrior 1 and 2','Chair pose','Tree pose','Child pose']},{name:'Hips and hamstrings',ex:['Cat cow','Low lunge with twist','Pigeon pose','Seated forward fold','Happy baby']},{name:'Core and balance',ex:['Plank to downward dog','Boat pose','Bridge pose','Tree pose','Legs up the wall']},{name:'Back and shoulders',ex:['Cat cow','Thread the needle','Cobra','Bridge pose','Child pose']},{name:'Restorative',ex:['Cat cow','Seated forward fold','Pigeon pose','Legs up the wall','Child pose']}];
+const YOGADAYS=[{name:'Flow and standing',ex:['Sun salutations','Warrior 1 and 2','Chair pose','Tree pose','Child pose']},{name:'Hips and hamstrings',ex:['Cat cow','Low lunge with twist','Pigeon pose','Seated forward fold','Happy baby']},{name:'Core and balance',ex:['Downward dog','Boat pose','Bridge pose','Tree pose','Legs up the wall']},{name:'Back and shoulders',ex:['Cat cow','Thread the needle','Cobra','Bridge pose','Child pose']},{name:'Restorative',ex:['Cat cow','Seated forward fold','Pigeon pose','Legs up the wall','Child pose']}];
 const WALKDAYS=[{name:'Interval walk',ex:['Interval walk'],sub:'30 min'},{name:'Long walk',ex:['Long walk'],sub:'45 to 60 min'},{name:'Easy walk and strength',ex:['Easy walk and stretch','Bodyweight squat','Push-up','Glute bridge','Plank'],sub:'30 min walk, 10 min strength'},{name:'Hill or brisk walk',ex:['Brisk walk'],sub:'35 min'}];
 const STARTER={name:'10-minute starter',ex:['Bodyweight squat','Push-up','Glute bridge','Reverse lunge','Plank','Jumping jacks'],sub:'2 rounds, easy pace'};
-function swapFor(name, equip){ if(!equip||equip==='gym') return name; const key=equip==='dumbbells'?'db':equip==='bands'?'bands':'bw'; const h=HOMEALT[name]; if(h){ return (key==='db'?name:h[key])||name; } const s=SWAP[name]; if(!s) return name; return s[key]||name; }
+function swapFor(name, equip){ if(!equip||equip==='gym') return name; const key=equip==='dumbbells'?'db':equip==='kettlebell'?'kb':equip==='bands'?'bands':'bw'; const h=HOMEALT[name]; if(h){ return (key==='db'?name:h[key])||name; } const s=SWAP[name]; if(!s) return name; return s[key]||name; }
 // Build the week for a person from their profile
 // v18.1: Gym / Home switch on the Workout tab. The profile sets the default; the switch is remembered per person on this device.
 // iOS-style segmented control: a track with a sliding white pill. ioseg(items,[{k,l,ic}], selected key, data attribute name, size)
@@ -1515,15 +1594,15 @@ function iosegPlace(seg){ const on=seg.querySelector('button.on'); const ind=seg
 function iosegMove(btn){ const seg=btn.closest('.ioseg'); seg.querySelectorAll('button').forEach(b=>{ b.classList.toggle('on',b===btn); b.setAttribute('aria-selected',b===btn); }); iosegPlace(seg); }
 function woMode(){ const k='kl-womode-'+S.who; let m=null; try{ m=localStorage.getItem(k); }catch(e){} const P0=P(); const t=P0.wkType||'gym'; if(m&&['gym','home','plan'].includes(m)) return m; return t==='home'?'home':t==='gym'?'gym':'plan'; }
 function woSetMode(m){ try{ localStorage.setItem('kl-womode-'+S.who,m); }catch(e){} renderWorkout(); }
-function woEquip(){ const k='kl-woequip-'+S.who; let e=null; try{ e=localStorage.getItem(k); }catch(e2){} return ['dumbbells','bands','body'].includes(e)?e:(P().equip&&P().equip!=='gym'?P().equip:'dumbbells'); }
+function woEquip(){ const k='kl-woequip-'+S.who; let e=null; try{ e=localStorage.getItem(k); }catch(e2){} return ['dumbbells','kettlebell','bands','body'].includes(e)?e:(P().equip&&P().equip!=='gym'?P().equip:'dumbbells'); }
 function woSetEquip(e){ try{ localStorage.setItem('kl-woequip-'+S.who,e); }catch(e2){} renderWorkout(); }
 function planFor(P0){ const m=woMode(); if(m==='gym') return buildPlan(Object.assign({},P0,{wkType:'gym',wkDays:P0.wkDays||3})); if(m==='home') return buildPlan(Object.assign({},P0,{wkType:'home',equip:woEquip(),wkDays:P0.wkDays||3})); return buildPlan(P0); }
 function buildPlan(P){ const type=P.wkType||'gym'; const days=Math.max(0,Math.min(7,P.wkDays!=null?+P.wkDays:3)); const goal=P.goalType||'lose'; const sc=SCHEME[goal]||SCHEME.maintain; const level=P.level||'some'; const equip=type==='gym'?'gym':(P.equip||(type==='home'?'dumbbells':'body'));
-  const sets=(n)=>level==='new'?Math.max(2,n-1):n; const lift=(tpl)=>{ const seen=new Set(); return {kind:'lift',name:tpl.name,ex:tpl.ex.map(([n,t])=>{ let nn=swapFor(n,equip); if(seen.has(nn)){ const alt=HOMEALT[n]||SWAP[n]||{}; nn=[alt.bw,alt.bands,alt.db,n].find(x=>x&&!seen.has(x))||nn; } seen.add(nn); const info=SWAPINFO[nn]; const base=WORKOUTS.flatMap(d=>d.ex).find(e=>e[0]===n); return {n:nn,cue:info?info[0]:(base?base[1]:''),sets:sets(t==='c'?sc.cs:sc.is),reps:/push-up|dip|row \(table|towel|wall sit|hold/i.test(nn)?'to 2 shy of failure':(t==='c'?sc.cr:sc.ir),rest:t==='c'?sc.rest[0]:sc.rest[1]}; }),core:true}; };
+  const sets=(n)=>level==='new'?Math.max(2,n-1):n; const lift=(tpl)=>{ const seen=new Set(); return {kind:'lift',name:tpl.name,ex:tpl.ex.map(([n,t])=>{ let nn=swapFor(n,equip); if(seen.has(nn)){ const alt=HOMEALT[n]||SWAP[n]||{}; const ek=equip==='kettlebell'?'kb':equip==='bands'?'bands':equip==='body'?'bw':'db'; nn=[alt[ek],alt.bw,alt.kb,alt.bands,alt.db,n].find(x=>x&&!seen.has(x)&&(equip!=='body'||!/band|dumbbell|kettlebell/i.test(x))&&(equip!=='bands'||!/dumbbell|kettlebell/i.test(x)))||nn; } seen.add(nn); const info=SWAPINFO[nn]; const base=WORKOUTS.flatMap(d=>d.ex).find(e=>e[0]===n); return {n:nn,cue:info?info[0]:(base?base[1]:''),sets:sets(t==='c'?sc.cs:sc.is),reps:/push-up|dip|row \(table|towel|wall sit|hold/i.test(nn)?'to 2 shy of failure':(t==='c'?sc.cr:sc.ir),rest:t==='c'?sc.rest[0]:sc.rest[1]}; }),core:true}; };
   const week=[]; const on=DAYSETS[days]||[];
   const plan={name:'',sub:'',days:week,level:LEVELS[level],scheme:sc.note,equip};
   if(type==='none'||days===0){ plan.name='Steps and a starter'; plan.sub='No workout picked yet: daily steps plus a 10-minute routine three mornings a week. Pick a workout type in Profiles whenever you are ready.'; [0,2,4].forEach(d=>week.push({day:d,kind:'lift',name:STARTER.name,sub:STARTER.sub,ex:STARTER.ex.map(n=>({n,cue:SWAPINFO[n]?SWAPINFO[n][0]:'',sets:2,reps:/plank/i.test(n)?'30 sec':/jack/i.test(n)?'30 sec':'10-12',rest:30})),core:false})); }
-  else if(type==='gym'||type==='home'){ plan.name=(type==='gym'?'Gym':equip==='dumbbells'?'Home, dumbbells':equip==='bands'?'Home, bands':'Home, bodyweight')+' · '+days+' days'; plan.sub=sc.note;
+  else if(type==='gym'||type==='home'){ plan.name=(type==='gym'?'Gym':equip==='dumbbells'?'Home, dumbbells':equip==='kettlebell'?'Home, kettlebell':equip==='bands'?'Home, bands and ankle weights':'Home, bodyweight')+' · '+days+' days'; plan.sub=sc.note;
     const split=(type==='home'&&days===5)?HOMESPLIT5:SPLITS[days]; if(split===null){ WORKOUTS.slice(0,5).forEach((d,i)=>{ week.push(Object.assign(lift({name:d.name,ex:d.ex.map(e=>[e[0],/raise|curl|fly|extension|pushdown|shrug|calf|face|push-up/i.test(e[0])?'i':'c'])}),{day:on[i],sub:d.sub,foot:d.foot})); }); }
     else on.forEach((d,i)=>{ const key=split[i%split.length]; week.push(Object.assign(lift((type==='home'?HOMEDAYS:GYMDAYS)[key]),{day:d})); }); }
   else if(type==='walk'){ plan.name='Walking plan · '+days+' days'; plan.sub='Walking is the workout: intervals, one long walk, and a short strength circuit so muscle stays while weight comes off. Steps target '+(P.steps||10000)+' a day.'; on.forEach((d,i)=>{ const w=WALKDAYS[i%WALKDAYS.length]; week.push({day:d,kind:'cardio',name:w.name,sub:w.sub,ex:w.ex.map(n=>({n,cue:SWAPINFO[n]?SWAPINFO[n][0]:'',sets:/walk/i.test(n)?1:2,reps:/walk/i.test(n)?w.sub:/plank/i.test(n)?'30 sec':'12',rest:30})),core:false}); }); }
@@ -1541,7 +1620,7 @@ function restStop(){ if(REST.t){ clearInterval(REST.t); REST.t=null; } }
 function renderWorkout(){
   const P0=P(); const plan=planFor(P0); const todayIdx=(new Date().getDay()+6)%7; const mode=woMode(); const own=P0.wkType||'gym'; const ownLabel=own==='walk'?'Walking':own==='yoga'?'Yoga':own==='sport'?'Sport':own==='none'?'Starter':'';
   const mw=document.getElementById('woMode'); const modes=(ownLabel?[['plan',ownLabel,own==='walk'?'🚶':own==='yoga'?'🧘':own==='sport'?'🏸':'✨']]:[]).concat([['gym','Gym','🏋️'],['home','Home','🏠']]);
-  mw.innerHTML=`<div class="wocard"><div class="wocard-t">Where are you training?</div>${ioseg(modes.map(([k,l,ic])=>({k,l,ic})),mode,'m')}${mode==='home'?`<div class="wocard-t">What you have</div>`+ioseg([{k:'dumbbells',l:'Dumbbells'},{k:'bands',l:'Bands'},{k:'body',l:'Bodyweight'}],woEquip(),'e','small'):''}</div>`;
+  mw.innerHTML=`<div class="wocard"><div class="wocard-t">Where are you training?</div>${ioseg(modes.map(([k,l,ic])=>({k,l,ic})),mode,'m')}${mode==='home'?`<div class="wocard-t">What you have</div>`+ioseg([{k:'dumbbells',l:'Dumbbells'},{k:'kettlebell',l:'Kettlebell'},{k:'bands',l:'Bands'},{k:'body',l:'Body'}],woEquip(),'e','small'):''}</div>`;
   mw.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{ iosegMove(b); setTimeout(()=>woSetMode(b.dataset.m),140); }); mw.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{ iosegMove(b); setTimeout(()=>woSetEquip(b.dataset.e),140); });
   mw.querySelectorAll('.ioseg').forEach(iosegPlace); requestAnimationFrame(()=>mw.querySelectorAll('.ioseg').forEach(iosegPlace)); const today=ymd(new Date()); const viewingToday=S.week===0&&S.day===todayIdx;
   document.getElementById('woTitle').textContent=P0.name+' · '+plan.name;
@@ -1555,18 +1634,18 @@ function renderWorkout(){
     card.innerHTML=`<div class="sesshd"><div><div class="sesst">Today · ${td.name}</div><div class="sesss">${td.sub||(td.kind==='lift'?`${n} exercises${td.core?' + core finisher':''}`:td.kind==='rest'?'No session, keep the steps up':'')}${sess?` · done ${sess.t?sess.t+' min':''}`:''}</div></div>${doable&&!sess?`<button type="button" class="btn primary" id="sessFinish">Finish</button>`:sess?`<span class="sdone plain">✓</span>`:''}</div>
       ${doable&&td.kind==='lift'?`<div class="restbar" id="restBar"><span class="rt">Rest</span>${[45,60,90,120].map(x=>`<button type="button" class="btn q" data-rest="${x}">${x} s</button>`).join('')}</div>`:''}
       ${td.ex.map(e=>exRow(e, doable&&!sess)).join('')}
-      ${td.core&&td.kind==='lift'?(()=>{ const c=(todayIdx===1||todayIdx===3)?CORE.B:CORE.A; return `<div class="corehd">${c.name} · 8 min</div>`+c.ex.map(e=>`<div class="ex">${muscleMap(MUSCLES[e[0]]||[])}<div class="exbody"><div class="nm">${nm(e[0])}</div><div class="cue">${nm(e[1])}</div>${demoHtml(e[0])}</div><div class="sr">${nm(P0.sex==='f'?e[3]:e[2])}</div></div>`).join(''); })():''}
+      ${td.core&&td.kind==='lift'?(()=>{ const CC=plan.equip&&plan.equip!=='gym'?HOMECORE:CORE; const c=(todayIdx===1||todayIdx===3)?CC.B:CC.A; return `<div class="corehd">${c.name} · 8 min</div>`+c.ex.map(e=>`<div class="ex">${muscleMap(MUSCLES[e[0]]||[])}<div class="exbody"><div class="nm">${nm(e[0])}</div><div class="cue">${nm(e[1])}</div>${demoHtml(e[0])}</div><div class="sr">${nm(P0.sex==='f'?e[3]:e[2])}</div></div>`).join(''); })():''}
       ${td.foot?`<div class="foot">${td.foot}</div>`:''}
       ${doable&&!sess?`<div class="sessfoot">${doneN} of ${n} logged</div>`:''}`;
     card.querySelectorAll('[data-rest]').forEach(b=>b.onclick=()=>restStart(+b.dataset.rest));
     const fin=card.querySelector('#sessFinish'); if(fin) fin.onclick=()=>{ if(!canWriteWho(S.who)){ toast('View only'); return; } const ps2=PS(); const lg=(ps2.wlog||{})[today]||{}; const k=td.ex.filter(e=>lg[e.n]&&(lg[e.n].w||lg[e.n].r)).length; if(td.kind==='lift'&&k===0&&!confirm('Nothing logged yet. Finish anyway?')) return; sessDone(today,{n:td.name,k:td.kind,x:k,t:0}); restStop(); renderWorkout(); toast('Session done. '+(k?k+' exercises logged.':'')); };
     w.appendChild(card); }
-  const lg=document.createElement('div'); lg.className='legend'; lg.innerHTML=`<span class="lgsw"></span> Muscles worked. "Form guide" opens the Fitbod page with video and cues. ${plan.scheme}`; w.appendChild(lg);
+  const lg=document.createElement('div'); lg.className='legend'; lg.innerHTML=`<span class="lgsw"></span> Muscles worked. "Form guide" opens the Fitbod video for that move; moves Fitbod does not have show a picture. ${plan.scheme}`; w.appendChild(lg);
   S.woOpen=S.woOpen||{}; if(S.woOpen._init!==1){ S.woOpen={_init:1}; }
   plan.days.forEach(d=>{ if(d.day===todayIdx) return; const open=!!S.woOpen[d.day]; const box=document.createElement('div'); box.className='wo'+(open?' open':' closed');
     let h=`<button type="button" class="hd wohd" aria-expanded="${open}"><span class="wol"><b>${DAYS[d.day]} · ${d.name}</b><span>${d.sub||(d.kind==='lift'?d.ex.length+' exercises'+(d.core?' + core':''):'')}</span></span><span class="chev" aria-hidden="true"></span></button><div class="wobody">`;
     h+=d.ex.map(e=>exRow(e,false)).join('');
-    if(d.core&&d.kind==='lift'){ const c=(d.day===1||d.day===3)?CORE.B:CORE.A; h+=`<div class="corehd">${c.name} · 8 min</div>`; c.ex.forEach(e=>{ h+=`<div class="ex">${muscleMap(MUSCLES[e[0]]||[])}<div class="exbody"><div class="nm">${nm(e[0])}</div><div class="cue">${nm(e[1])}</div>${demoHtml(e[0])}</div><div class="sr">${nm(P0.sex==='f'?e[3]:e[2])}</div></div>`; }); }
+    if(d.core&&d.kind==='lift'){ const CC=plan.equip&&plan.equip!=='gym'?HOMECORE:CORE; const c=(d.day===1||d.day===3)?CC.B:CC.A; h+=`<div class="corehd">${c.name} · 8 min</div>`; c.ex.forEach(e=>{ h+=`<div class="ex">${muscleMap(MUSCLES[e[0]]||[])}<div class="exbody"><div class="nm">${nm(e[0])}</div><div class="cue">${nm(e[1])}</div>${demoHtml(e[0])}</div><div class="sr">${nm(P0.sex==='f'?e[3]:e[2])}</div></div>`; }); }
     if(d.foot) h+=`<div class="foot">${d.foot}</div>`; h+='</div>'; box.innerHTML=h; box.querySelector('.wohd').onclick=()=>{ S.woOpen[d.day]=!S.woOpen[d.day]; renderWorkout(); };
     w.appendChild(box); });
   w.querySelectorAll('.wlog').forEach(row=>{ const name=row.dataset.ex; const inW=row.querySelector('.lw'), inR=row.querySelector('.lr'), inS=row.querySelector('.ls'); const upd=()=>{ if(!canWriteWho(S.who)) return; const ps=PS(); ps.wlog=ps.wlog||{}; const key=ymd(new Date()); ps.wlog[key]=ps.wlog[key]||{}; const v={w:+inW.value||0,r:+inR.value||0,s:+inS.value||0}; if(!v.w&&!v.r&&!v.s) delete ps.wlog[key][name]; else ps.wlog[key][name]=v; save(); row.querySelector('.ldone').classList.toggle('on',!!(v.w&&v.r)); const sf=document.querySelector('.sessfoot'); if(sf){ const lg2=ps.wlog[key]; const td2=planFor(P()).days.find(d=>d.day===todayIdx); if(td2) sf.textContent=`${td2.ex.filter(e=>lg2[e.n]&&(lg2[e.n].w||lg2[e.n].r)).length} of ${td2.ex.length} logged`; } }; [inW,inR,inS].forEach(i=>i.onchange=upd); });
@@ -2514,7 +2593,7 @@ function onbRender(){ const d=ONB.d, st=ONB.step, b=document.getElementById('onb
     <div class="onb-q">Meals a day</div>${cards('mealsPerDay',[[3,'3','breakfast, lunch, dinner'],[4,'4','plus one snack'],[5,'5','two snacks'],[6,'6','small and often']])}`; }
   if(st===3){ b.innerHTML=`<div class="onb-q">What do you cook and eat? Pick any. The first one you pick leads the suggestions; the food list shows the rest too.</div>${multi('cuisines',[['in','Indian','South and North Indian home food'],['ca','Canadian and American','home cooking, grocery and chain items'],['med','Mediterranean','food list growing; menus soon'],['ea','East Asian','food list growing; menus soon'],['mx','Mexican','food list growing; menus soon']])}`; }
   if(st===4){ b.innerHTML=`<div class="onb-q">Shapes your day: a workout slot in the plan, your steps target and the pre- and post-workout meals.</div>${cards('wkType',[['gym','Gym','weights, classes'],['home','Home workouts'],['walk','Walking or running'],['yoga','Yoga or stretching'],['sport','A sport','badminton, cricket, football'],['none','Nothing yet','start with food and steps']])}
-    ${d.wkType==='none'?'':`<div class="onb-q">Days a week</div><div class="daychips">${[1,2,3,4,5,6,7].map(n=>`<button type="button" data-wkd="${n}" class="${d.wkDays===n?'on':''}">${n}</button>`).join('')}</div><div class="onb-q">Usually when</div>${cards('wkTime',[['am','Morning','before breakfast'],['pm','Evening','after work']])}<div class="onb-q">Experience</div>${cards('level',[['new','New to it','first weeks, learn the moves'],['some','Some','a few months in'],['regular','Regular','a year or more']])}${d.wkType==='home'||d.wkType==='sport'?`<div class="onb-q">What you have at home</div>${cards('equip',[['dumbbells','Dumbbells','or kettlebell'],['bands','Resistance bands'],['body','Nothing','bodyweight only']])}`:''}`}`; }
+    ${d.wkType==='none'?'':`<div class="onb-q">Days a week</div><div class="daychips">${[1,2,3,4,5,6,7].map(n=>`<button type="button" data-wkd="${n}" class="${d.wkDays===n?'on':''}">${n}</button>`).join('')}</div><div class="onb-q">Usually when</div>${cards('wkTime',[['am','Morning','before breakfast'],['pm','Evening','after work']])}<div class="onb-q">Experience</div>${cards('level',[['new','New to it','first weeks, learn the moves'],['some','Some','a few months in'],['regular','Regular','a year or more']])}${d.wkType==='home'||d.wkType==='sport'?`<div class="onb-q">What you have at home</div>${cards('equip',[['dumbbells','Dumbbells'],['kettlebell','Kettlebell'],['bands','Bands','ankle weights too'],['body','Nothing','bodyweight only']])}`:''}`}`; }
   if(st===5){ const t=d.t=computeTargets(d); const cur=PEOPLE[ONB.who]; const had=!!(cur&&(cur.onboarded||ONB.rerun||!(cur.target.k===1900&&cur.target.p===150))); const cmp=(a,b)=>had&&a!==b?` <small class="muted">(now ${a})</small>`:'';
     b.innerHTML=`<div class="onb-q">Resting rate about ${t.bmr} kcal, maintenance about ${t.maint} kcal. ${d.goalType==='lose'?`At this intake you lose about ${t.weekly} kg a week${t.cutCapped?', the most that keeps you above your resting rate':''}.${t.aggressive?' This is a bigger cut than the usual 20 percent: fine for a few weeks if protein stays at target, but ease off if you feel wiped out or lose more than 1 percent of body weight a week.':''}`:d.goalType==='gain'?'A small surplus so most of the gain is muscle.':'Calories to hold your weight.'} Adjust anything you like.</div>
     <div class="grp"><div class="fld"><span>Calories a day${cmp(cur.target.k,t.kcal)}</span><div><input id="onbKcal" type="number" inputmode="decimal" value="${t.kcal}"><small>kcal</small></div></div><div class="fld"><span>Protein a day${cmp(cur.target.p,t.protein)}</span><div><input id="onbProt" type="number" inputmode="decimal" value="${t.protein}"><small>g</small></div></div>${fld('onbCarb','Carbs max','g',t.carbMax)}${fld('onbFat','Fat max','g',t.fatMax)}${fld('onbSteps','Steps a day','',t.steps)}</div>
