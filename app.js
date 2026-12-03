@@ -1407,6 +1407,10 @@ const STARTER={name:'10-minute starter',ex:['Bodyweight squat','Push-up','Glute 
 function swapFor(name, equip){ if(!equip||equip==='gym') return name; const s=SWAP[name]; if(!s) return name; return s[equip==='dumbbells'?'db':equip==='bands'?'bands':'bw']||name; }
 // Build the week for a person from their profile
 // v18.1: Gym / Home switch on the Workout tab. The profile sets the default; the switch is remembered per person on this device.
+// iOS-style segmented control: a track with a sliding white pill. ioseg(items,[{k,l,ic}], selected key, data attribute name, size)
+function ioseg(items,sel,attr,size){ return `<div class="ioseg${size?' '+size:''}" role="tablist"><span class="ioseg-ind" aria-hidden="true"></span>${items.map(it=>`<button type="button" role="tab" aria-selected="${it.k===sel}" class="${it.k===sel?'on':''}" data-${attr}="${it.k}">${it.ic?`<span class="ic">${it.ic}</span>`:''}<span>${it.l}</span></button>`).join('')}</div>`; }
+function iosegPlace(seg){ const on=seg.querySelector('button.on'); const ind=seg.querySelector('.ioseg-ind'); if(!on||!ind) return; ind.style.width=on.offsetWidth+'px'; ind.style.transform=`translateX(${on.offsetLeft-2}px)`; seg.classList.add('ready'); }
+function iosegMove(btn){ const seg=btn.closest('.ioseg'); seg.querySelectorAll('button').forEach(b=>{ b.classList.toggle('on',b===btn); b.setAttribute('aria-selected',b===btn); }); iosegPlace(seg); }
 function woMode(){ const k='kl-womode-'+S.who; let m=null; try{ m=localStorage.getItem(k); }catch(e){} const P0=P(); const t=P0.wkType||'gym'; if(m&&['gym','home','plan'].includes(m)) return m; return t==='home'?'home':t==='gym'?'gym':'plan'; }
 function woSetMode(m){ try{ localStorage.setItem('kl-womode-'+S.who,m); }catch(e){} renderWorkout(); }
 function woEquip(){ const k='kl-woequip-'+S.who; let e=null; try{ e=localStorage.getItem(k); }catch(e2){} return ['dumbbells','bands','body'].includes(e)?e:(P().equip&&P().equip!=='gym'?P().equip:'dumbbells'); }
@@ -1434,8 +1438,10 @@ function restStart(sec){ restStop(); REST.end=Date.now()+sec*1000; const tick=()
 function restStop(){ if(REST.t){ clearInterval(REST.t); REST.t=null; } }
 function renderWorkout(){
   const P0=P(); const plan=planFor(P0); const todayIdx=(new Date().getDay()+6)%7; const mode=woMode(); const own=P0.wkType||'gym'; const ownLabel=own==='walk'?'Walking':own==='yoga'?'Yoga':own==='sport'?'Sport':own==='none'?'Starter':'';
-  const mw=document.getElementById('woMode'); mw.innerHTML=`<div class="seg womodeseg">${ownLabel?`<button type="button" class="${mode==='plan'?'on':''}" data-m="plan">${ownLabel}</button>`:''}<button type="button" class="${mode==='gym'?'on':''}" data-m="gym">🏋️ Gym</button><button type="button" class="${mode==='home'?'on':''}" data-m="home">🏠 Home</button></div>${mode==='home'?`<div class="chips eqchips">${[['dumbbells','Dumbbells'],['bands','Bands'],['body','Bodyweight']].map(([k,l])=>`<button type="button" class="chip${woEquip()===k?' on':''}" data-e="${k}">${l}</button>`).join('')}</div>`:''}`;
-  mw.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>woSetMode(b.dataset.m)); mw.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>woSetEquip(b.dataset.e)); const today=ymd(new Date()); const viewingToday=S.week===0&&S.day===todayIdx;
+  const mw=document.getElementById('woMode'); const modes=(ownLabel?[['plan',ownLabel,own==='walk'?'🚶':own==='yoga'?'🧘':own==='sport'?'🏸':'✨']]:[]).concat([['gym','Gym','🏋️'],['home','Home','🏠']]);
+  mw.innerHTML=`${ioseg(modes.map(([k,l,ic])=>({k,l,ic})),mode,'m')}${mode==='home'?ioseg([{k:'dumbbells',l:'Dumbbells'},{k:'bands',l:'Bands'},{k:'body',l:'Bodyweight'}],woEquip(),'e','small'):''}`;
+  mw.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{ iosegMove(b); setTimeout(()=>woSetMode(b.dataset.m),140); }); mw.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{ iosegMove(b); setTimeout(()=>woSetEquip(b.dataset.e),140); });
+  mw.querySelectorAll('.ioseg').forEach(iosegPlace); requestAnimationFrame(()=>mw.querySelectorAll('.ioseg').forEach(iosegPlace)); const today=ymd(new Date()); const viewingToday=S.week===0&&S.day===todayIdx;
   document.getElementById('woTitle').textContent=P0.name+' · '+plan.name;
   document.getElementById('woSub').textContent=plan.sub+' '+plan.level;
   const w=document.getElementById('woDays'); w.innerHTML='';
