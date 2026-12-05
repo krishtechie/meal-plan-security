@@ -1662,7 +1662,7 @@ function hasRoutine(P0){ return !!(P0&&P0.routine&&P0.routine.days&&P0.routine.d
 function buildMine(P0){ const R=P0.routine, st=+R.start||0, week=[];
   R.days.slice(0,7).forEach((d,i)=>{ const wd=(st+i)%7;
     if(d.rest){ week.push({day:wd,kind:'rest',name:d.n,sub:'Recovery day',ex:(d.ex&&d.ex.length?d.ex.map(e=>({n:e.n,cue:e.t||'',sets:0,reps:'',rest:0,u:1})):[{n:'Walk + stretching',cue:'30 min walk, 10 min stretch: hips, chest, hamstrings',sets:1,reps:'',rest:0}]),core:false}); return; }
-    week.push({day:wd,kind:'lift',name:d.n,ex:(d.ex||[]).map((e,j)=>{ rtRegister(e.n); return {n:e.n,cue:e.t||'',sets:e.s||3,reps:e.r||'8-10',rest:j<2?90:60,u:1}; }),core:false}); });
+    const sc=SCHEME[P0.goalType]||SCHEME.maintain; week.push({day:wd,kind:'lift',name:d.n,ex:(d.ex||[]).map((e,j)=>{ rtRegister(e.n); return {n:e.n,cue:e.t||'',sets:e.s||3,reps:e.r||'8-10',rest:(typeof rtKind==='function'&&rtKind(e.n)==='i')?sc.rest[1]:sc.rest[0],u:1}; }),core:false}); });
   for(let d=0;d<7;d++){ if(!week.some(w=>w.day===d)) week.push({day:d,kind:'rest',name:'Rest',sub:'',ex:[{n:'Walk + stretching',cue:'30 min walk, 10 min stretch: hips, chest, hamstrings',sets:1,reps:'',rest:0}],core:false,foot:'Steps still count.'}); }
   week.sort((a,b)=>a.day-b.day); const n=R.days.filter(d=>!d.rest).length;
   return {name:'My routine · '+n+' training day'+(n===1?'':'s'),sub:'Your own routine, in your order. Log each set as usual.',days:week,level:LEVELS[P0.level||'some']||'',scheme:'',equip:'gym',mine:1}; }
@@ -1817,20 +1817,46 @@ const RT_LIB=[
  ['Bird dog','bird-dog','Core',['lowerback','glutes','abs'],3,'10 each'],
 ];
 const RT_BY={}; RT_LIB.forEach(x=>{ RT_BY[x[0]]=x; });
-const RT_GROUPS=['All','Chest','Back','Shoulders','Biceps','Triceps','Legs','Core'];
+// v18.4.2 goal-based recommendations: big lifts and small moves get the sets, reps and rest of the person's goal
+const RT_ISO=/fly|raise|curl|pushdown|extension|kickback|shrug|face pull|reverse fly|pullover|pull-through|calf|leg curl|triceps press/i;
+const rtKind=(name)=>{ const x=RT_BY[name]; if(!x) return 'c'; if(x[2]==='Core'||/sec|failure/.test(x[5])) return 'fixed'; return RT_ISO.test(name)?'i':'c'; };
+function rtGoal(P0){ P0=P0||PEOPLE[RT.who]||P(); const g=SCHEME[P0.goalType]?P0.goalType:'maintain'; const sc=SCHEME[g]; const lvl=P0.level||'some'; const days=Math.max(1,Math.min(7,+P0.wkDays||3));
+  const label=g==='lose'?'Lose fat':g==='gain'?'Build muscle':'Stay strong and fit';
+  const tpl=days<=3?'fb':days===4?'ul':'ppl';
+  const fix=(n)=>lvl==='new'?Math.max(2,n-1):n;
+  return {g,sc,lvl,days,label,tpl,cs:fix(sc.cs),is:fix(sc.is)}; }
+function rtSetsReps(name,G){ G=G||rtGoal(); const k=rtKind(name), x=RT_BY[name];
+  if(k==='fixed') return [x?x[4]:3,x?x[5]:'8-10'];
+  const each=x&&/each/.test(x[5])?' each':'';
+  return k==='i'?[G.is,G.sc.ir+each]:[G.cs,G.sc.cr+each]; }
+// moves that suit each kind of day, big lifts first
+function rtForDay(dayName){ const n=String(dayName||'').toLowerCase(); let groups;
+  if(/push/.test(n)) groups=['Chest','Shoulders','Triceps']; else if(/pull/.test(n)) groups=['Back','Biceps','Shoulders']; else if(/leg|lower/.test(n)) groups=['Legs','Core']; else if(/upper/.test(n)) groups=['Chest','Back','Shoulders','Biceps','Triceps']; else groups=['Legs','Chest','Back','Shoulders','Core'];
+  let list=RT_LIB.filter(x=>groups.includes(x[2]));
+  if(/push/.test(n)) list=list.filter(x=>!/rear delt|reverse fly|face pull|shrug/i.test(x[0]));
+  if(/pull/.test(n)) list=list.filter(x=>x[2]!=='Shoulders'||/rear delt|reverse fly|face pull|shrug/i.test(x[0]));
+  const rank=(x)=>rtKind(x[0])==='c'?0:rtKind(x[0])==='i'?1:2;
+  return list.slice().sort((a,b)=>rank(a)-rank(b)); }
+function rtDayHint(day,G){ const n=day.ex.length, big=day.ex.filter(e=>rtKind(e.n)==='c').length;
+  if(n===0) return 'Tap + Add exercises. "For this day" shows the moves that fit.';
+  if(n<4) return `Add ${4-n} or more: aim for 5 to 7 moves, big lifts first.`;
+  if(n>8) return 'That is a long session. 5 to 7 moves is plenty; quality beats quantity.';
+  if(big===0) return 'Start with one or two big lifts (squat, press, row, deadlift) before the small moves.';
+  return `Good session: ${big} big lift${big===1?'':'s'}, ${n-big} smaller move${n-big===1?'':'s'}.`; }
+const RT_GROUPS=['For this day','All','Chest','Back','Shoulders','Biceps','Triceps','Legs','Core'];
 const RT_DAYNAMES=['Push','Pull','Legs','Upper','Lower','Full body','Rest'];
 const RT_TPL={
  ppl:{label:'Push, pull, legs',week:[['Push',[['Incline dumbbell press'],['Barbell bench press',3,'10-12'],['Dumbbell shoulder press'],['Dumbbell lateral raise'],['Overhead rope extension'],['Rope pushdown']]],['Pull',[['Lat pulldown'],['T-bar row'],['Dumbbell pullover',2],['Face pull'],['Incline dumbbell curl'],['Hammer curl']]],['Legs',[['Back squat'],['Leg extension'],['Romanian deadlift'],['Lying leg curl'],['Hip thrust'],['Calf raise']]],null,['Upper',[['Pull-up'],['Dumbbell bench press',4],['Dumbbell shoulder press'],['Cable lateral raise'],['Barbell curl'],['Dip'],['Ab rollout']]],['Lower',[['Leg press'],['Bulgarian split squat'],['Lying leg curl'],['Dumbbell Romanian deadlift'],['Cable pull-through'],['Walking lunge'],['Seated calf raise']]],null]},
  ul:{label:'Upper, lower',week:[['Upper',[['Dumbbell bench press'],['Seated cable row'],['Dumbbell shoulder press'],['Lat pulldown'],['Dumbbell lateral raise'],['Hammer curl'],['Rope pushdown']]],['Lower',[['Back squat'],['Romanian deadlift'],['Leg press'],['Lying leg curl'],['Calf raise'],['Hanging knee raise']]],null,['Upper',[['Incline dumbbell press'],['T-bar row'],['Arnold press'],['Pull-up'],['Face pull'],['Barbell curl'],['Overhead rope extension']]],['Lower',[['Hack squat'],['Hip thrust'],['Bulgarian split squat'],['Seated leg curl'],['Seated calf raise'],['Plank']]],null,null]},
  fb:{label:'Full body, 3 days',week:[['Full body',[['Back squat'],['Dumbbell bench press'],['Seated cable row'],['Dumbbell shoulder press'],['Romanian deadlift'],['Plank']]],null,['Full body',[['Leg press'],['Incline dumbbell press'],['Lat pulldown'],['Dumbbell lateral raise'],['Lying leg curl'],['Hanging knee raise']]],null,['Full body',[['Goblet squat'],['Barbell bench press'],['Dumbbell row'],['Arnold press'],['Hip thrust'],['Side plank']]],null,null]},
 };
-const RT={who:null,week:null,pick:null,q:'',g:'All',firstRun:false};
-const rtExOf=(name,s,r)=>{ const x=RT_BY[name]; return {n:name,s:s||(x?x[4]:3),r:r||(x?x[5]:'8-10')}; };
+const RT={who:null,week:null,pick:null,q:'',g:'For this day',firstRun:false};
+const rtExOf=(name)=>{ const [s,r]=rtSetsReps(name); return {n:name,s,r}; };
 // any saved routine becomes 7 weekday slots, Monday first
 function rtWeek(R){ const w=DAYS.map(()=>({n:'Rest',rest:1,ex:[]})); if(R&&R.days) R.days.slice(0,7).forEach((d,i)=>{ w[((+R.start||0)+i)%7]={n:d.n,rest:d.rest?1:0,ex:(d.ex||[]).map(e=>({n:e.n,s:e.s||3,r:e.r||'8-10'}))}; }); return w; }
 function rtVideo(name){ const x=RT_BY[name]; const slug=x?x[1]:(rtMatch(name)||[])[0]; return slug?`<a class="demo rtvid" href="${FITBOD+slug}" target="_blank" rel="noopener">▶ Video</a>`:''; }
 const rtMus=(name)=>{ const x=RT_BY[name]; const m=x?x[3]:(rtMatch(name)||[,,[]])[2]; return (m||[]).map(k=>k==='lowerback'?'lower back':k).join(', '); };
-function rtOpen(who,firstRun){ if(!canEdit(who)){ toast('View only'); return; } RT.who=String(who); RT.firstRun=!!firstRun; RT.pick=null; RT.q=''; RT.g='All'; RT.week=rtWeek(PEOPLE[who]&&PEOPLE[who].routine);
+function rtOpen(who,firstRun){ if(!canEdit(who)){ toast('View only'); return; } RT.who=String(who); RT.firstRun=!!firstRun; RT.pick=null; RT.q=''; RT.g='For this day'; RT.week=rtWeek(PEOPLE[who]&&PEOPLE[who].routine);
   document.getElementById('rtCancel').textContent=firstRun?'Later':'Cancel'; rtRender(); document.getElementById('ovRoutine').classList.add('show'); }
 function rtSync(){ const b=document.getElementById('rtBody'); if(!b||RT.pick!=null) return;
   b.querySelectorAll('.rtday').forEach(c=>{ const day=RT.week[+c.dataset.d]; const ni=c.querySelector('.rtdn'); if(ni) day.n=ni.value.slice(0,40);
@@ -1840,20 +1866,22 @@ function rtRender(){ const b=document.getElementById('rtBody'); document.getElem
   if(RT.pick!=null) return rtRenderPick(b);
   const has=hasRoutine(PEOPLE[RT.who]); const empty=RT.week.every(d=>d.rest);
   document.getElementById('rtIntro').textContent=(RT.firstRun?'Set up your week now, or tap Later and do it from Profiles. ':'')+'Pick the exercises for each day. Tap ▶ Video to see how each one is done.';
-  b.innerHTML=`${empty?`<div class="pfcard"><h4>Start from a template</h4><div class="rtchips">${Object.entries(RT_TPL).map(([k,t])=>`<button type="button" class="chip" data-tpl="${k}">${t.label}</button>`).join('')}</div><div class="gf">Or pick exercises day by day below.</div></div>`:''}
+  const G=rtGoal(); const rec=RT_TPL[G.tpl];
+  b.innerHTML=`<div class="pfcard rtrec"><h4>Recommended for you</h4><div class="rtrecg"><b>${G.label}</b> · ${G.days} day${G.days===1?'':'s'} a week · ${G.lvl==='new'?'new to lifting':G.lvl==='regular'?'experienced':'some experience'}</div><ul class="rtrecl"><li>Big lifts: <b>${G.cs} × ${esc(G.sc.cr)}</b>, rest ${G.sc.rest[0]} s</li><li>Smaller moves: <b>${G.is} × ${esc(G.sc.ir)}</b>, rest ${G.sc.rest[1]} s</li><li>${esc((t=>t.charAt(0).toUpperCase()+t.slice(1))(G.sc.note.replace(/^[^:]+:\s*/,'')))}</li></ul>${empty?`<button type="button" class="btn primary rtuse" data-tpl="${G.tpl}">Use ${rec.label}</button><div class="gf">Best fit for ${G.days} days a week. Or start from:</div><div class="rtchips">${Object.entries(RT_TPL).filter(([k])=>k!==G.tpl).map(([k,t])=>`<button type="button" class="chip" data-tpl="${k}">${t.label}</button>`).join('')}</div>`:`<button type="button" class="btn q rtuse2" id="rtApply">Set all sets and reps for my goal</button>`}<div class="gf">Based on your goal and days in Profiles. Run setup again there to change them.</div></div>
    ${RT.week.map((day,i)=>`<div class="pfcard rtday${day.rest?' rest':''}" data-d="${i}"><div class="rtdh"><span class="rtwd">${DAYS[i]}</span>${day.rest?`<span class="rtrestl">Rest day</span>`:`<input type="text" class="rtdn" maxlength="40" value="${esc(day.n)}" aria-label="${DAYS[i]} name">`}</div>
      <div class="rtchips">${RT_DAYNAMES.map(n=>`<button type="button" class="chip${(n==='Rest'?day.rest:(!day.rest&&day.n===n))?' on':''}" data-dn="${n}">${n}</button>`).join('')}</div>
      ${day.rest?'':day.ex.map((e,j)=>`<div class="rtex"><div class="rtexh"><b>${esc(e.n)}</b><button type="button" class="btn q" data-mv="${i}:${j}" aria-label="Move up"${j===0?' disabled':''}>↑</button><button type="button" class="btn q" data-xd="${i}:${j}" aria-label="Remove ${esc(e.n)}">✕</button></div><div class="rtexr">${rtVideo(e.n)}<label class="rtnum"><input type="number" class="rtes" inputmode="numeric" min="1" max="10" value="${e.s}" aria-label="Sets"><span>sets</span></label><label class="rtnum wide"><input type="text" class="rter" maxlength="24" value="${esc(e.r)}" aria-label="Reps"><span>reps</span></label></div><small class="rtm">${esc(rtMus(e.n))}</small></div>`).join('')}
-     ${day.rest?'':`<button type="button" class="btn q rtadd" data-pick="${i}">+ Add exercises</button>`}</div>`).join('')}
+     ${day.rest?'':`<div class="rthint">${esc(rtDayHint(day,G))}</div><button type="button" class="btn q rtadd" data-pick="${i}">+ Add exercises</button>`}</div>`).join('')}
    ${has?`<button type="button" class="btn q danger" id="rtRemove">Remove my routine</button>`:''}`;
-  b.querySelectorAll('[data-tpl]').forEach(x=>x.onclick=()=>{ const t=RT_TPL[x.dataset.tpl]; RT.week=t.week.map(d=>d?{n:d[0],rest:0,ex:d[1].map(e=>rtExOf(e[0],e[1],e[2]))}:{n:'Rest',rest:1,ex:[]}); rtRender(); toast(t.label+' added. Change anything you like.'); });
+  b.querySelectorAll('[data-tpl]').forEach(x=>x.onclick=()=>{ const t=RT_TPL[x.dataset.tpl]; RT.week=t.week.map(d=>d?{n:d[0],rest:0,ex:d[1].map(e=>rtExOf(e[0]))}:{n:'Rest',rest:1,ex:[]}); rtRender(); toast(t.label+' added, set for your goal. Change anything you like.'); });
+  const ap=b.querySelector('#rtApply'); if(ap) ap.onclick=()=>{ rtSync(); RT.week.forEach(d=>d.ex.forEach(e=>{ const [s2,r2]=rtSetsReps(e.n,G); e.s=s2; e.r=r2; })); rtRender(); toast('Sets and reps set for '+G.label.toLowerCase()); };
   b.querySelectorAll('[data-dn]').forEach(x=>x.onclick=()=>{ rtSync(); const day=RT.week[+x.closest('.rtday').dataset.d]; const n=x.dataset.dn; if(n==='Rest'){ if(day.ex.length&&!confirm('Make this a rest day? Its exercises are removed.')) return; day.rest=1; day.n='Rest'; day.ex=[]; } else { day.rest=0; day.n=n; } rtRender(); });
   b.querySelectorAll('[data-mv]').forEach(x=>x.onclick=()=>{ rtSync(); const [i,j]=x.dataset.mv.split(':').map(Number); const a=RT.week[i].ex; [a[j-1],a[j]]=[a[j],a[j-1]]; rtRender(); });
   b.querySelectorAll('[data-xd]').forEach(x=>x.onclick=()=>{ rtSync(); const [i,j]=x.dataset.xd.split(':').map(Number); RT.week[i].ex.splice(j,1); rtRender(); });
-  b.querySelectorAll('[data-pick]').forEach(x=>x.onclick=()=>{ rtSync(); RT.pick=+x.dataset.pick; RT.q=''; RT.g='All'; rtRender(); document.querySelector('#ovRoutine .sheet').scrollTop=0; });
+  b.querySelectorAll('[data-pick]').forEach(x=>x.onclick=()=>{ rtSync(); RT.pick=+x.dataset.pick; RT.q=''; RT.g='For this day'; rtRender(); document.querySelector('#ovRoutine .sheet').scrollTop=0; });
   const rm=b.querySelector('#rtRemove'); if(rm) rm.onclick=async()=>{ if(!confirm('Remove your routine? The app goes back to building a plan for you. Your logged weights stay.')) return; try{ applyMe(await api('routine_put',RT.who,{routine:null})); try{ localStorage.removeItem('kl-womode-'+RT.who); }catch(e){} document.getElementById('ovRoutine').classList.remove('show'); render(); toast('Routine removed'); }catch(e){ document.getElementById('rtMsg').textContent=e.msg||'Could not reach the server.'; } }; }
 function rtRenderPick(b){ const i=RT.pick, day=RT.week[i];
-  document.getElementById('rtIntro').textContent=`Adding to ${DAYS[i]} · ${day.n}. Tap a move to add it, tap again to take it off. ▶ Video shows how it is done.`;
+  document.getElementById('rtIntro').textContent=`Adding to ${DAYS[i]} · ${day.n}. "For this day" lists the moves that fit, big lifts first, with sets and reps for your goal. Tap to add, tap again to remove.`;
   b.innerHTML=`<div class="rtpickh"><button type="button" class="btn q" id="rtBack">‹ Done</button><input type="search" id="rtQ" placeholder="Search exercises" value="${esc(RT.q)}" aria-label="Search exercises" autocomplete="off"></div>
    <div class="rtchips">${RT_GROUPS.map(g=>`<button type="button" class="chip${RT.g===g?' on':''}" data-g="${g}">${g}</button>`).join('')}</div><div id="rtList"></div>`;
   b.querySelector('#rtBack').onclick=()=>{ RT.pick=null; rtRender(); };
@@ -1861,8 +1889,9 @@ function rtRenderPick(b){ const i=RT.pick, day=RT.week[i];
   b.querySelectorAll('[data-g]').forEach(x=>x.onclick=()=>{ RT.g=x.dataset.g; b.querySelectorAll('[data-g]').forEach(y=>y.classList.toggle('on',y===x)); rtList(); });
   rtList(); }
 function rtList(){ const day=RT.week[RT.pick]; const el=document.getElementById('rtList'); if(!el) return; const q=RT.q.trim().toLowerCase();
-  const items=RT_LIB.filter(x=>(RT.g==='All'||x[2]===RT.g)&&(!q||x[0].toLowerCase().includes(q)||x[3].join(' ').includes(q)));
-  el.innerHTML=items.length?items.map(x=>{ const on=day.ex.some(e=>e.n===x[0]); return `<div class="rtpick${on?' on':''}"><button type="button" class="rtpickb" data-add="${esc(x[0])}" aria-pressed="${on}"><b>${esc(x[0])}</b><small>${x[2]} · ${esc(rtMus(x[0]))} · ${x[4]} × ${esc(x[5])}</small></button>${rtVideo(x[0])}<span class="rtck" aria-hidden="true">${on?'✓':'+'}</span></div>`; }).join(''):'<div class="gf">No exercise matches. Try another word.</div>';
+  const G=rtGoal(); const base=RT.g==='For this day'?rtForDay(day.n):RT_LIB.filter(x=>RT.g==='All'||x[2]===RT.g);
+  const items=base.filter(x=>!q||x[0].toLowerCase().includes(q)||x[3].join(' ').includes(q)||x[2].toLowerCase().includes(q));
+  el.innerHTML=items.length?items.map(x=>{ const on=day.ex.some(e=>e.n===x[0]); return `<div class="rtpick${on?' on':''}"><button type="button" class="rtpickb" data-add="${esc(x[0])}" aria-pressed="${on}"><b>${esc(x[0])}</b><small>${rtKind(x[0])==='c'?'<span class="rtbig">Big lift</span> · ':''}${esc(rtMus(x[0]))} · ${(sr=>sr[0]+' × '+esc(sr[1]))(rtSetsReps(x[0],G))}</small></button>${rtVideo(x[0])}<span class="rtck" aria-hidden="true">${on?'✓':'+'}</span></div>`; }).join(''):'<div class="gf">No exercise matches. Try another word.</div>';
   el.querySelectorAll('[data-add]').forEach(x=>x.onclick=()=>{ const n=x.dataset.add; const k=day.ex.findIndex(e=>e.n===n); if(k>=0) day.ex.splice(k,1); else { if(day.ex.length>=15){ toast('15 exercises a day at most'); return; } day.ex.push(rtExOf(n)); } rtList(); }); }
 async function rtSave(){ rtSync(); const msg=document.getElementById('rtMsg'); const w=RT.week;
   if(w.every(d=>d.rest)){ msg.textContent='Pick at least one training day, or tap a template.'; return; }
