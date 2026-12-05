@@ -1039,3 +1039,41 @@ html[data-theme=dark] .ioseg-ind{background:#3a3a3c;box-shadow:0 2px 8px rgba(0,
 .expic .prop,.expic .prop rect{fill:var(--muted)}
 .expic .cuff{fill:var(--acc)}
 .expic .arr{fill:none;stroke:var(--muted);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+
+/* v18.4 my routine */
+.rtlink{display:block;margin:10px auto 0;color:var(--acc);background:transparent}
+.rtline{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;padding:10px 12px;background:var(--card);border-radius:12px;font-size:13.5px;color:var(--muted)}
+.rtline b{display:block;color:var(--text);font-size:14px;margin-bottom:2px}
+.rtline .btn{flex:none}
+.rtflags{background:var(--tint);border-radius:12px;padding:10px 14px;margin:10px 0;font-size:13.5px;line-height:1.45}
+.rtflags ul{margin:6px 0 0;padding-left:18px}
+.rtday{margin-top:12px}
+.rtdh{display:flex;align-items:center;gap:6px;margin-bottom:8px}
+.rtwd{font-size:12px;font-weight:700;color:var(--acc);min-width:32px}
+.rtdn,.rten,.rtes,.rter,#rtStart{font:inherit;font-size:16px;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-width:0;box-sizing:border-box}
+.rtdn{flex:1;font-weight:600}
+.rtrl{display:flex;align-items:center;gap:4px;font-size:13px;color:var(--muted);white-space:nowrap}
+.rtex{margin:0 0 8px}
+.rtexr{display:flex;gap:6px;align-items:center}
+.rten{flex:1}
+.rtes{width:54px;text-align:center}
+.rter{width:92px}
+.rtm{display:block;font-size:12px;color:var(--muted);margin:3px 2px 0}
+.btn.q.danger{color:var(--red);background:transparent;display:block;margin:16px auto 0}
+.rtday .btn.q[disabled]{opacity:.35}
+#rtBody{overflow-x:hidden}
+#rtBody .rtdh input.rtdn{flex:1 1 auto;width:auto;min-width:0}
+#rtBody .rtexr input.rten{flex:1 1 auto;width:auto;min-width:0;padding:8px 10px}
+#rtBody .rtexr input.rtes{flex:0 0 52px;width:52px;padding:8px 4px}
+#rtBody .rtexr input.rter{flex:0 0 84px;width:84px;padding:8px 8px}
+#rtBody .rtexr .btn,#rtBody .rtdh .btn{flex:0 0 auto;padding:6px 8px}
+#rtBody select#rtStart{width:auto;min-width:140px}
+#rtBody input.rtrest{width:18px;height:18px;margin:0}
+#rtBody{display:block;max-width:100%}
+#rtBody>*{min-width:0;max-width:100%;box-sizing:border-box}
+#rtBody .rtexr,#rtBody .rtdh{min-width:0;width:100%}
+#rtBody .rtexr{flex-wrap:wrap}
+#rtBody .rtexr input.rten{flex:1 1 100%}
+#rtBody .rtexr input.rter{flex:1 1 auto;width:auto}
+#rtBody .rtex{padding-bottom:8px;border-bottom:1px solid var(--line)}
+#rtBody .rtexr input.rter{flex:1 1 0;min-width:0}

@@ -19,7 +19,7 @@ $who  = (int)($_GET['who'] ?? 0);
 $tok  = $_SERVER['HTTP_X_APP_TOKEN'] ?? '';
 $now  = time();
 $method = $_SERVER['REQUEST_METHOD'];
-$ACTIONS = ['ping','member_move','join_info','join_accept','signup','login','logout','forgot','reset','verify','resend','sessions','revoke','get','put','rev','profile_put','household_put','invite','member_remove','audit','account_delete','codes','code_new','code_revoke','joincheck','photo','photo_put','photo_del','account_put','email_change','password_change','logout_all','security','households'];
+$ACTIONS = ['ping','member_move','join_info','join_accept','signup','login','logout','forgot','reset','verify','resend','sessions','revoke','get','put','rev','profile_put','routine_put','household_put','invite','member_remove','audit','account_delete','codes','code_new','code_revoke','joincheck','photo','photo_put','photo_del','account_put','email_change','password_change','logout_all','security','households'];
 $ADMINS = defined('ADMIN_EMAILS') && is_array(ADMIN_EMAILS) ? array_map('strtolower', ADMIN_EMAILS) : [];   // app admins: hand out sign-up invites, set in config.php only
 if (!in_array($a, $ACTIONS, true)) { $a = 'unknown'; }
 if (!preg_match('/^[a-f0-9]{64}$/', $tok)) { $tok = ''; }
@@ -341,6 +341,42 @@ function validateProfile($p): ?string {
   }
   return null;
 }
+// v18.4: a member's own gym routine. Up to 7 days, 15 moves a day; plain text only.
+function validateRoutine($r): ?string {
+  if (!is_array($r)) return 'routine must be an object';
+  foreach ($r as $k => $v) { if (!in_array($k, ['start', 'days'], true)) return "unknown routine field $k"; }
+  $st = $r['start'] ?? 0; if (!is_int($st) || $st < 0 || $st > 6) return 'bad start day';
+  $days = $r['days'] ?? null; if (!is_array($days) || count($days) > 7 || array_keys($days) !== range(0, count($days) - 1)) return 'bad days';
+  foreach ($days as $d) {
+    if (!is_array($d)) return 'bad day';
+    foreach ($d as $k => $v) { if (!in_array($k, ['n', 'rest', 'ex'], true)) return "unknown day field $k"; }
+    if (!isset($d['n']) || !is_string($d['n']) || trim($d['n']) === '' || mb_strlen($d['n']) > 40) return 'bad day name';
+    if (isset($d['rest']) && !in_array($d['rest'], [0, 1], true)) return 'bad rest flag';
+    $ex = $d['ex'] ?? []; if (!is_array($ex) || count($ex) > 15 || ($ex && array_keys($ex) !== range(0, count($ex) - 1))) return 'too many exercises';
+    foreach ($ex as $e) {
+      if (!is_array($e)) return 'bad exercise';
+      foreach ($e as $k => $v) { if (!in_array($k, ['n', 't', 's', 'r'], true)) return "unknown exercise field $k"; }
+      if (!isset($e['n']) || !is_string($e['n']) || trim($e['n']) === '' || strlen($e['n']) > 60) return 'bad exercise name';   // names become log keys, which the doc check caps at 60 bytes
+      if (isset($e['t']) && (!is_string($e['t']) || mb_strlen($e['t']) > 24)) return 'bad exercise label';
+      if (isset($e['s']) && (!is_int($e['s']) || $e['s'] < 0 || $e['s'] > 10)) return 'bad sets';
+      if (isset($e['r']) && (!is_string($e['r']) || mb_strlen($e['r']) > 24)) return 'bad reps';
+    }
+  }
+  return null;
+}
+function cleanRoutine(array $r): array {
+  $t = fn($x) => trim(strip_tags((string)$x));
+  return ['start' => (int)($r['start'] ?? 0), 'days' => array_map(fn($d) => ['n' => $t($d['n']), 'rest' => (int)($d['rest'] ?? 0), 'ex' => array_map(fn($e) => array_filter(['n' => $t($e['n']), 't' => $t($e['t'] ?? ''), 's' => (int)($e['s'] ?? 0), 'r' => $t($e['r'] ?? '')], fn($v) => $v !== ''), $d['ex'] ?? [])], $r['days'])];
+}
+if ($a === 'routine_put') {
+  needPost(); if (!$canWrite) fail(403, 'forbidden', 'You can only edit your own routine.');
+  $r = $body['routine'] ?? null;
+  $prof = json_decode($target['profile'] ?? '{}', true); if (!is_array($prof)) $prof = [];
+  if ($r === null || (is_array($r) && empty($r['days']))) { unset($prof['routine']); }
+  else { $err = validateRoutine($r); if ($err) fail(422, 'rejected', $err); $prof['routine'] = cleanRoutine($r); }
+  q('UPDATE users SET profile=? WHERE id=?', [json_encode($prof, JSON_UNESCAPED_UNICODE), $target['id']]);
+  audit('ok'); ok(meOut(row('SELECT * FROM users WHERE id=?', [$user['id']])));
+}
 if ($a === 'profile_put') {
   needPost(); if (!$canWrite) fail(403, 'forbidden', 'You can only edit your own profile.');
   $p = $body['profile'] ?? null; $err = validateProfile($p); if ($err) { fail(422, 'rejected', $err); }
@@ -354,6 +390,7 @@ if ($a === 'profile_put') {
     elseif (in_array($f, ['vegDays', 'cuisines', 'avoid', 'rules', 'fastDays'], true)) { $clean[$f] = array_values(array_unique($v)); }
     else { $clean[$f] = +$v; }
   }
+  $prev = json_decode($target['profile'] ?? '{}', true); if (is_array($prev) && isset($prev['routine'])) $clean['routine'] = $prev['routine'];   // the routine is saved by routine_put only
   if ($name === '') fail(422, 'rejected', 'name required');
   q('UPDATE users SET name=?, profile=? WHERE id=?', [$name, json_encode($clean, JSON_UNESCAPED_UNICODE), $target['id']]);
   audit('ok'); ok(meOut(row('SELECT * FROM users WHERE id=?', [$user['id']])));
