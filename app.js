@@ -1656,35 +1656,12 @@ function rtMatch1(n){ for(const [re,slug,label,mus] of RT_MATCH){ if(re.test(n))
 function rtMatch(name){ const n=String(name||'').trim(); const parts=n.split(/\s+or\s+|\s*\/\s*/i).map(x=>x.trim()).filter(Boolean);
   if(parts.length>1){ const last=parts[parts.length-1].split(/\s+/); for(const p of parts){ const m=rtMatch1(p)||((p.split(/\s+/).length===1&&last.length>1)?rtMatch1(p+' '+last.slice(1).join(' ')):null); if(m) return m; } }
   return rtMatch1(n); }
-function rtRegister(n){ const m=rtMatch(n); if(!m) return; if(!DEMO[n]) DEMO[n]=[m[0],m[1]]; if(!MUSCLES[n]) MUSCLES[n]=m[2]; }
-// Text like "DAY 1: PUSH" then "Incline Dumbbell Press (Chest 1): 3x8-10" becomes days and moves.
-function rtParse(txt){
-  const flags=[]; const DAYRE=/^day\s*(\d{1,2})\s*[:.\-–]?\s*(.*)$/i, SETRE=/(\d{1,2})\s*[x×]\s*(\d.*)$/i;
-  const raw=String(txt||'').replace(/[\u200B-\u200D\uFEFF\u00A0]/g,' ').split(/\r?\n/).map(l=>l.replace(/^\s*(?:[-•*·▪●◦–]+|\d{1,2}[.)])\s+/,'').replace(/\s+/g,' ').trim()).filter(Boolean);
-  const L=[]; raw.forEach(l=>{ const prev=L[L.length-1]; if(prev&&/^[(:]/.test(l)&&!SETRE.test(prev)&&!DAYRE.test(prev)) L[L.length-1]=prev+' '+l; else L.push(l); });
-  let days=[], cur=null;
-  L.forEach(l=>{ const m=l.match(DAYRE);
-    if(m){ cur={num:+m[1],n:(m[2]||'').replace(/[:\-–]+$/,'').trim()||('Day '+m[1]),ex:[]}; cur.rest=/rest|recovery|off\b/i.test(cur.n)?1:0; days.push(cur); return; }
-    if(!cur){ cur={num:days.length+1,n:'Day '+(days.length+1),ex:[],rest:0}; days.push(cur); }
-    let name=l, s=0, r=''; const sm=l.match(SETRE); if(sm){ s=Math.min(10,+sm[1]); r=sm[2].trim(); name=l.slice(0,sm.index); }
-    name=name.replace(/[\s:\-–]+$/,'').trim();
-    const dn=cur.n.toLowerCase(); if(name.length>dn.length&&name.toLowerCase().endsWith(dn)) name=name.slice(0,name.length-dn.length).trim();   // a heading glued onto the line
-    let t=''; const tm=name.match(/\(([^)]{1,30})\)\s*$/); if(tm){ t=tm[1].trim(); name=name.slice(0,tm.index).trim(); }
-    const rm=r.match(/\(([^)]*)\)\s*$/); if(rm){ r=r.slice(0,rm.index).trim(); t=t?t+' · '+rm[1].trim():rm[1].trim(); }
-    if(!name) return;
-    if(name!==rtFit(name)){ flags.push(`"${name.slice(0,30)}…" was shortened to fit.`); name=rtFit(name); }
-    if(!cur.rest&&!s){ s=3; r='8-10'; flags.push(`${rtTitle(cur.n)}: "${name}" had no sets or reps, so it is set to 3 × 8-10. Change it below if needed.`); }
-    cur.ex.push({n:name,t:t.slice(0,24),s:cur.rest?0:s,r:cur.rest?'':r.slice(0,24)}); });
-  days.sort((a,b)=>a.num-b.num);
-  if(days.length>7){ flags.push('A week has 7 days, so the extra days were left out.'); days=days.slice(0,7); }
-  days.forEach(d=>{ d.n=rtTitle(d.n).slice(0,40); if(d.ex.length>15){ flags.push(`${d.n}: only the first 15 moves were kept.`); d.ex=d.ex.slice(0,15); } if(!d.rest&&!d.ex.length) d.rest=1; });
-  return {days:days.map(d=>({n:d.n,rest:d.rest,ex:d.ex})),flags}; }
-function rtFit(n){ n=String(n||'').replace(/\s+/g,' ').trim().slice(0,RT_NAME_MAX); while(new TextEncoder().encode(n).length>60) n=n.slice(0,-1); return n.trim(); }
+function rtRegister(n){ const x=(typeof RT_BY!=='undefined')&&RT_BY[n]; const m=x?[x[1],x[0],x[3]]:rtMatch(n); if(!m) return; if(!DEMO[n]) DEMO[n]=[m[0],m[1]]; if(!MUSCLES[n]) MUSCLES[n]=m[2]; }
 function rtTitle(n){ n=String(n||'').trim(); return n&&n===n.toUpperCase()?n.toLowerCase().replace(/(^|[\s&/-])([a-z])/g,(m,a,b)=>a+b.toUpperCase()):n; }
 function hasRoutine(P0){ return !!(P0&&P0.routine&&P0.routine.days&&P0.routine.days.length); }
 function buildMine(P0){ const R=P0.routine, st=+R.start||0, week=[];
   R.days.slice(0,7).forEach((d,i)=>{ const wd=(st+i)%7;
-    if(d.rest){ week.push({day:wd,kind:'rest',name:d.n,sub:'Recovery day',ex:(d.ex&&d.ex.length?d.ex:[{n:'Walk + stretching'}]).map(e=>({n:e.n,cue:e.t||'',sets:0,reps:'',rest:0,u:1})),core:false}); return; }
+    if(d.rest){ week.push({day:wd,kind:'rest',name:d.n,sub:'Recovery day',ex:(d.ex&&d.ex.length?d.ex.map(e=>({n:e.n,cue:e.t||'',sets:0,reps:'',rest:0,u:1})):[{n:'Walk + stretching',cue:'30 min walk, 10 min stretch: hips, chest, hamstrings',sets:1,reps:'',rest:0}]),core:false}); return; }
     week.push({day:wd,kind:'lift',name:d.n,ex:(d.ex||[]).map((e,j)=>{ rtRegister(e.n); return {n:e.n,cue:e.t||'',sets:e.s||3,reps:e.r||'8-10',rest:j<2?90:60,u:1}; }),core:false}); });
   for(let d=0;d<7;d++){ if(!week.some(w=>w.day===d)) week.push({day:d,kind:'rest',name:'Rest',sub:'',ex:[{n:'Walk + stretching',cue:'30 min walk, 10 min stretch: hips, chest, hamstrings',sets:1,reps:'',rest:0}],core:false,foot:'Steps still count.'}); }
   week.sort((a,b)=>a.day-b.day); const n=R.days.filter(d=>!d.rest).length;
@@ -1717,7 +1694,7 @@ function restStop(){ if(REST.t){ clearInterval(REST.t); REST.t=null; } }
 function renderWorkout(){
   const P0=P(); const plan=planFor(P0); const todayIdx=(new Date().getDay()+6)%7; const mode=woMode(); const own=P0.wkType||'gym'; const ownLabel=own==='walk'?'Walking':own==='yoga'?'Yoga':own==='sport'?'Sport':own==='none'?'Starter':'';
   const mw=document.getElementById('woMode'); const modes=(hasRoutine(P0)?[['mine','My routine','📋']]:[]).concat(ownLabel?[['plan',ownLabel,own==='walk'?'🚶':own==='yoga'?'🧘':own==='sport'?'🏸':'✨']]:[]).concat([['gym','Gym','🏋️'],['home','Home','🏠']]);
-  mw.innerHTML=`<div class="wocard"><div class="wocard-t">Where are you training?</div>${ioseg(modes.map(([k,l,ic])=>({k,l,ic})),mode,'m')}${mode==='home'?`<div class="wocard-t">What you have</div>`+ioseg([{k:'dumbbells',l:'Dumbbells'},{k:'kettlebell',l:'Kettlebell'},{k:'bands',l:'Bands'},{k:'body',l:'Body'}],woEquip(),'e','small'):''}${canEdit(S.who)?`<button type="button" class="btn q rtlink" id="rtOpenWo">${hasRoutine(P0)?'Edit my routine':'Have your own gym routine? Add it'}</button>`:''}</div>`;
+  mw.innerHTML=`<div class="wocard"><div class="wocard-t">Where are you training?</div>${ioseg(modes.map(([k,l,ic])=>({k,l,ic})),mode,'m')}${mode==='home'?`<div class="wocard-t">What you have</div>`+ioseg([{k:'dumbbells',l:'Dumbbells'},{k:'kettlebell',l:'Kettlebell'},{k:'bands',l:'Bands'},{k:'body',l:'Body'}],woEquip(),'e','small'):''}${canEdit(S.who)?`<button type="button" class="btn q rtlink" id="rtOpenWo">${hasRoutine(P0)?'Edit my routine':'Have your own gym routine? Set it up'}</button>`:''}</div>`;
   mw.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{ iosegMove(b); setTimeout(()=>woSetMode(b.dataset.m),140); }); mw.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{ iosegMove(b); setTimeout(()=>woSetEquip(b.dataset.e),140); });
   { const ro=document.getElementById('rtOpenWo'); if(ro) ro.onclick=()=>rtOpen(S.who); } mw.querySelectorAll('.ioseg').forEach(iosegPlace); requestAnimationFrame(()=>mw.querySelectorAll('.ioseg').forEach(iosegPlace)); const today=ymd(new Date()); const viewingToday=S.week===0&&S.day===todayIdx;
   document.getElementById('woTitle').textContent=P0.name+' · '+plan.name;
@@ -1758,45 +1735,142 @@ function renderWorkout(){
   w.appendChild(gen);
 }
 
-// ---- My routine editor ----
-const RT={who:null,draft:null,flags:[],firstRun:false};
-const RT_SAMPLE='DAY 1: PUSH\nIncline Dumbbell Press (Chest 1): 3x8-10\nDumbbell Lateral Raises (Shoulder 2): 3x12-15\nDAY 2: PULL\nLat Pulldown (Back 1): 3x8-10\nDAY 3: REST\nLight stretching';
-function rtOpen(who,firstRun){ if(!canEdit(who)){ toast('View only'); return; } const P0=PEOPLE[who]; RT.who=String(who); RT.firstRun=!!firstRun; RT.flags=[];
-  RT.draft=hasRoutine(P0)?JSON.parse(JSON.stringify(P0.routine)):{start:0,days:[]}; if(RT.draft.start==null) RT.draft.start=0;
+// ---- My routine editor: pick exercises for each weekday from a list; every move has its Fitbod video ----
+// [name, Fitbod slug, group, muscles, default sets, default reps]. Every slug was checked against fitbod.me.
+const RT_LIB=[
+ ['Barbell bench press','barbell-bench-press','Chest',['chest','shoulders','triceps'],3,'8-10'],
+ ['Dumbbell bench press','dumbbell-bench-press','Chest',['chest','shoulders','triceps'],3,'8-10'],
+ ['Incline dumbbell press','dumbbell-incline-bench-press','Chest',['chest','shoulders','triceps'],3,'8-10'],
+ ['Machine fly','machine-fly','Chest',['chest'],3,'12-15'],
+ ['Cable fly','cable-crossover','Chest',['chest'],3,'12-15'],
+ ['Dumbbell floor press','dumbbell-floor-press','Chest',['chest','triceps'],3,'8-10'],
+ ['Push-up','push-up','Chest',['chest','triceps','shoulders'],3,'to 2 shy of failure'],
+ ['Decline push-up','decline-push-up','Chest',['chest','shoulders','triceps'],3,'to 2 shy of failure'],
+ ['Dip','dip','Chest',['triceps','chest','shoulders'],3,'8-10'],
+ ['Lat pulldown','lat-pulldown','Back',['back','biceps'],3,'8-10'],
+ ['Pull-up','pull-up','Back',['back','biceps'],3,'6-10'],
+ ['T-bar row','t-bar-row','Back',['back','biceps','traps'],3,'10-12'],
+ ['Seated cable row','cable-row','Back',['back','biceps'],3,'10-12'],
+ ['Dumbbell row','dumbbell-row','Back',['back','biceps'],3,'10-12'],
+ ['Kettlebell row','kettlebell-row','Back',['back','biceps'],3,'10-12'],
+ ['Renegade row','renegade-row','Back',['back','abs','shoulders'],3,'8-10'],
+ ['Dumbbell pullover','dumbbell-pull-over','Back',['back','chest'],3,'12-15'],
+ ['Back extension','back-extensions','Back',['lowerback','glutes','hamstrings'],3,'12-15'],
+ ['Band row','loop-band-seated-row','Back',['back','biceps'],3,'12-15'],
+ ['Band lat pulldown','handle-band-lat-pulldown','Back',['back','biceps'],3,'12-15'],
+ ['Superman hold','superman','Back',['lowerback','glutes','back'],3,'30 sec'],
+ ['Dumbbell shoulder press','dumbbell-shoulder-press','Shoulders',['shoulders','triceps'],3,'8-10'],
+ ['Arnold press','arnold-dumbbell-press','Shoulders',['shoulders','triceps'],3,'8-10'],
+ ['Kettlebell press','single-arm-kettlebell-shoulder-press','Shoulders',['shoulders','triceps'],3,'8-10'],
+ ['Pike push-up','pike-push-up','Shoulders',['shoulders','triceps'],3,'to 2 shy of failure'],
+ ['Dumbbell lateral raise','dumbbell-lateral-raise','Shoulders',['shoulders'],3,'12-15'],
+ ['Cable lateral raise','cable-lateral-raise','Shoulders',['shoulders'],3,'12-15'],
+ ['Band lateral raise','handle-band-lateral-raise','Shoulders',['shoulders'],3,'15-20'],
+ ['Rear delt raise','dumbbell-rear-delt-raise','Shoulders',['shoulders','back'],3,'12-15'],
+ ['Machine reverse fly','machine-reverse-fly','Shoulders',['shoulders','back'],3,'12-15'],
+ ['Face pull','cable-face-pull','Shoulders',['shoulders','back','traps'],3,'15'],
+ ['Dumbbell shrug','dumbbell-shrug','Shoulders',['traps'],3,'12-15'],
+ ['Barbell curl','barbell-curl','Biceps',['biceps'],3,'8-10'],
+ ['EZ-bar curl','ez-bar-curl','Biceps',['biceps'],3,'8-10'],
+ ['Dumbbell bicep curl','dumbbell-bicep-curl','Biceps',['biceps'],3,'10-12'],
+ ['Incline dumbbell curl','incline-dumbbell-curl','Biceps',['biceps'],3,'8-10'],
+ ['Hammer curl','hammer-curls','Biceps',['biceps','forearms'],3,'10-12'],
+ ['Band curl','handle-band-bicep-curl','Biceps',['biceps'],3,'15-20'],
+ ['Rope pushdown','cable-rope-tricep-extension','Triceps',['triceps'],3,'12-15'],
+ ['Overhead rope extension','tricep-overhead-extension-with-rope','Triceps',['triceps'],3,'10-12'],
+ ['Seated dumbbell triceps press','seated-tricep-press','Triceps',['triceps'],3,'10-12'],
+ ['EZ-bar overhead extension','ez-bar-overhead-tricep-extension','Triceps',['triceps'],3,'10-12'],
+ ['Close-grip bench press','close-grip-bench-press','Triceps',['triceps','chest','shoulders'],3,'8-10'],
+ ['Dumbbell kickback','dumbbell-kickbacks','Triceps',['triceps'],3,'12-15'],
+ ['Diamond push-up','diamond-push-up','Triceps',['triceps','chest'],3,'to 2 shy of failure'],
+ ['Chair or bench dip','bench-dip','Triceps',['triceps','chest'],3,'10-15'],
+ ['Back squat','back-squat','Legs',['quads','glutes','lowerback'],3,'6-8'],
+ ['Hack squat','hack-squat','Legs',['quads','glutes'],3,'8-10'],
+ ['Leg press','leg-press','Legs',['quads','glutes'],3,'10-12'],
+ ['Goblet squat','dumbbell-goblet-squat','Legs',['quads','glutes'],3,'10-12'],
+ ['Kettlebell goblet squat','goblet-squat','Legs',['quads','glutes'],3,'10-12'],
+ ['Bulgarian split squat','bulgarian-split-squat','Legs',['quads','glutes'],3,'8-10 each'],
+ ['Walking lunge','walking-lunge','Legs',['quads','glutes','hamstrings'],3,'12 each'],
+ ['Reverse lunge','reverse-lunge','Legs',['quads','glutes'],3,'10 each'],
+ ['Step-up','step-up','Legs',['quads','glutes'],3,'10 each'],
+ ['Jump squat','jump-squat','Legs',['quads','glutes','calves'],3,'10-12'],
+ ['Leg extension','leg-extension','Legs',['quads'],3,'12-15'],
+ ['Romanian deadlift','romanian-deadlift','Legs',['hamstrings','glutes','lowerback'],3,'8-10'],
+ ['Dumbbell Romanian deadlift','dumbbell-romanian-deadlift','Legs',['hamstrings','glutes','lowerback'],3,'10-12'],
+ ['Lying leg curl','lying-hamstrings-curl','Legs',['hamstrings'],3,'10-12'],
+ ['Seated leg curl','seated-leg-curl','Legs',['hamstrings'],3,'10-12'],
+ ['Hip thrust','barbell-hip-thrust','Legs',['glutes','hamstrings'],3,'8-10'],
+ ['Cable pull-through','cable-pull-through','Legs',['glutes','hamstrings','lowerback'],3,'12'],
+ ['Kettlebell swing','kettlebell-swing','Legs',['glutes','hamstrings','lowerback'],3,'15'],
+ ['Calf raise','calf-raise','Legs',['calves'],4,'12-15'],
+ ['Seated calf raise','barbell-seated-calf-raise','Legs',['calves'],4,'15'],
+ ['Plank','plank','Core',['abs','obliques','lowerback'],3,'45 sec'],
+ ['Side plank','side-bridge','Core',['obliques','abs'],3,'30 sec each'],
+ ['Hanging knee raise','hanging-knee-raise','Core',['abs'],3,'12-15'],
+ ['Lying leg raise','leg-raise','Core',['abs'],3,'12-15'],
+ ['Ab rollout','ab-rollout','Core',['abs','shoulders'],3,'10-12'],
+ ['Cable wood chop','cable-wood-chop','Core',['obliques','abs'],3,'12 each'],
+ ['Russian twist','russian-twist','Core',['obliques','abs'],3,'15 each'],
+ ['Bicycle crunch','bicycle-crunch','Core',['abs','obliques'],3,'15 each'],
+ ['Dead bug','dead-bug','Core',['abs'],3,'10 each'],
+ ['Mountain climber','mountain-climber','Core',['abs','quads','shoulders'],3,'30 sec'],
+ ['Bird dog','bird-dog','Core',['lowerback','glutes','abs'],3,'10 each'],
+];
+const RT_BY={}; RT_LIB.forEach(x=>{ RT_BY[x[0]]=x; });
+const RT_GROUPS=['All','Chest','Back','Shoulders','Biceps','Triceps','Legs','Core'];
+const RT_DAYNAMES=['Push','Pull','Legs','Upper','Lower','Full body','Rest'];
+const RT_TPL={
+ ppl:{label:'Push, pull, legs',week:[['Push',[['Incline dumbbell press'],['Barbell bench press',3,'10-12'],['Dumbbell shoulder press'],['Dumbbell lateral raise'],['Overhead rope extension'],['Rope pushdown']]],['Pull',[['Lat pulldown'],['T-bar row'],['Dumbbell pullover',2],['Face pull'],['Incline dumbbell curl'],['Hammer curl']]],['Legs',[['Back squat'],['Leg extension'],['Romanian deadlift'],['Lying leg curl'],['Hip thrust'],['Calf raise']]],null,['Upper',[['Pull-up'],['Dumbbell bench press',4],['Dumbbell shoulder press'],['Cable lateral raise'],['Barbell curl'],['Dip'],['Ab rollout']]],['Lower',[['Leg press'],['Bulgarian split squat'],['Lying leg curl'],['Dumbbell Romanian deadlift'],['Cable pull-through'],['Walking lunge'],['Seated calf raise']]],null]},
+ ul:{label:'Upper, lower',week:[['Upper',[['Dumbbell bench press'],['Seated cable row'],['Dumbbell shoulder press'],['Lat pulldown'],['Dumbbell lateral raise'],['Hammer curl'],['Rope pushdown']]],['Lower',[['Back squat'],['Romanian deadlift'],['Leg press'],['Lying leg curl'],['Calf raise'],['Hanging knee raise']]],null,['Upper',[['Incline dumbbell press'],['T-bar row'],['Arnold press'],['Pull-up'],['Face pull'],['Barbell curl'],['Overhead rope extension']]],['Lower',[['Hack squat'],['Hip thrust'],['Bulgarian split squat'],['Seated leg curl'],['Seated calf raise'],['Plank']]],null,null]},
+ fb:{label:'Full body, 3 days',week:[['Full body',[['Back squat'],['Dumbbell bench press'],['Seated cable row'],['Dumbbell shoulder press'],['Romanian deadlift'],['Plank']]],null,['Full body',[['Leg press'],['Incline dumbbell press'],['Lat pulldown'],['Dumbbell lateral raise'],['Lying leg curl'],['Hanging knee raise']]],null,['Full body',[['Goblet squat'],['Barbell bench press'],['Dumbbell row'],['Arnold press'],['Hip thrust'],['Side plank']]],null,null]},
+};
+const RT={who:null,week:null,pick:null,q:'',g:'All',firstRun:false};
+const rtExOf=(name,s,r)=>{ const x=RT_BY[name]; return {n:name,s:s||(x?x[4]:3),r:r||(x?x[5]:'8-10')}; };
+// any saved routine becomes 7 weekday slots, Monday first
+function rtWeek(R){ const w=DAYS.map(()=>({n:'Rest',rest:1,ex:[]})); if(R&&R.days) R.days.slice(0,7).forEach((d,i)=>{ w[((+R.start||0)+i)%7]={n:d.n,rest:d.rest?1:0,ex:(d.ex||[]).map(e=>({n:e.n,s:e.s||3,r:e.r||'8-10'}))}; }); return w; }
+function rtVideo(name){ const x=RT_BY[name]; const slug=x?x[1]:(rtMatch(name)||[])[0]; return slug?`<a class="demo rtvid" href="${FITBOD+slug}" target="_blank" rel="noopener">▶ Video</a>`:''; }
+const rtMus=(name)=>{ const x=RT_BY[name]; const m=x?x[3]:(rtMatch(name)||[,,[]])[2]; return (m||[]).map(k=>k==='lowerback'?'lower back':k).join(', '); };
+function rtOpen(who,firstRun){ if(!canEdit(who)){ toast('View only'); return; } RT.who=String(who); RT.firstRun=!!firstRun; RT.pick=null; RT.q=''; RT.g='All'; RT.week=rtWeek(PEOPLE[who]&&PEOPLE[who].routine);
   document.getElementById('rtCancel').textContent=firstRun?'Later':'Cancel'; rtRender(); document.getElementById('ovRoutine').classList.add('show'); }
-function rtSync(){ const d=RT.draft; const b=document.getElementById('rtBody'); if(!b) return;
-  const st=b.querySelector('#rtStart'); if(st) d.start=+st.value;
-  b.querySelectorAll('.rtday').forEach(c=>{ const i=+c.dataset.d; const day=d.days[i]; if(!day) return; day.n=c.querySelector('.rtdn').value.slice(0,40); day.rest=c.querySelector('.rtrest').checked?1:0;
-    day.ex=[...c.querySelectorAll('.rtex')].map(r=>({n:rtFit(r.querySelector('.rten').value),t:(r.dataset.t||'').slice(0,24),s:Math.max(0,Math.min(10,parseInt(r.querySelector('.rtes').value,10)||0)),r:r.querySelector('.rter').value.trim().slice(0,24)})); }); }
-function rtRender(){ const d=RT.draft; const b=document.getElementById('rtBody'); const has=hasRoutine(PEOPLE[RT.who]);
-  document.getElementById('rtIntro').textContent=RT.firstRun?'Paste your routine now, or tap Later and add it from Profiles any time.':'Paste your routine and tap Read it, or edit the days below. Moves with a Fitbod match get a Form guide.';
-  const dayOpts=DAYS.map((n,i)=>`<option value="${i}"${+d.start===i?' selected':''}>${n}</option>`).join('');
-  b.innerHTML=`<div class="pfcard"><h4>Paste your routine</h4><label class="pff wide"><span>One day per "DAY 1: PUSH" line, then one move per line, like "Lat Pulldown: 3x8-10"</span><textarea id="rtPaste" rows="7" placeholder="${esc(RT_SAMPLE)}"></textarea></label><button type="button" class="btn q" id="rtRead">Read it</button></div>
-   ${RT.flags.length?`<div class="rtflags"><b>Check these</b><ul>${RT.flags.map(f=>`<li>${esc(f)}</li>`).join('')}</ul></div>`:''}
-   ${d.days.length?`<div class="pfcard"><label class="pff"><span>Day 1 is on</span><select id="rtStart">${dayOpts}</select></label></div>`:''}
-   ${d.days.map((day,i)=>`<div class="pfcard rtday" data-d="${i}"><div class="rtdh"><span class="rtwd">${DAYS[(+d.start+i)%7]}</span><input type="text" class="rtdn" maxlength="40" value="${esc(day.n)}" aria-label="Day name"><label class="rtrl"><input type="checkbox" class="rtrest"${day.rest?' checked':''}> Rest</label><button type="button" class="btn q" data-up="${i}" aria-label="Move day up"${i===0?' disabled':''}>↑</button><button type="button" class="btn q" data-del="${i}" aria-label="Remove day">✕</button></div>
-     ${day.ex.map((e,j)=>{ const m=day.rest?null:rtMatch(e.n); return `<div class="rtex" data-t="${esc(e.t||'')}"><div class="rtexr"><input type="text" class="rten" maxlength="${RT_NAME_MAX}" value="${esc(e.n)}" aria-label="Exercise"><input class="rtes" type="number" inputmode="numeric" min="0" max="10" value="${day.rest?'':(e.s||'')}" aria-label="Sets"${day.rest?' hidden':''}><input type="text" class="rter" maxlength="24" value="${esc(e.r||'')}" placeholder="reps" aria-label="Reps"${day.rest?' hidden':''}><button type="button" class="btn q" data-xd="${i}" data-xj="${j}" aria-label="Remove">✕</button></div><small class="rtm">${day.rest?'':m?'Form guide: Fitbod · '+esc(m[1]):'No form guide; it still logs'}${e.t?' · '+esc(e.t):''}</small></div>`; }).join('')}
-     <button type="button" class="btn q" data-add="${i}">+ Add ${day.rest?'item':'exercise'}</button></div>`).join('')}
-   ${d.days.length<7?`<button type="button" class="btn q" id="rtAddDay">+ Add day</button>`:''}
+function rtSync(){ const b=document.getElementById('rtBody'); if(!b||RT.pick!=null) return;
+  b.querySelectorAll('.rtday').forEach(c=>{ const day=RT.week[+c.dataset.d]; const ni=c.querySelector('.rtdn'); if(ni) day.n=ni.value.slice(0,40);
+    c.querySelectorAll('.rtex').forEach((r,j)=>{ const e=day.ex[j]; if(!e) return; e.s=Math.max(1,Math.min(10,parseInt(r.querySelector('.rtes').value,10)||e.s||3)); e.r=r.querySelector('.rter').value.trim().slice(0,24)||e.r; }); }); }
+function rtRender(){ const b=document.getElementById('rtBody'); document.getElementById('rtMsg').textContent='';
+  document.getElementById('rtSave').hidden=RT.pick!=null;
+  if(RT.pick!=null) return rtRenderPick(b);
+  const has=hasRoutine(PEOPLE[RT.who]); const empty=RT.week.every(d=>d.rest);
+  document.getElementById('rtIntro').textContent=(RT.firstRun?'Set up your week now, or tap Later and do it from Profiles. ':'')+'Pick the exercises for each day. Tap ▶ Video to see how each one is done.';
+  b.innerHTML=`${empty?`<div class="pfcard"><h4>Start from a template</h4><div class="rtchips">${Object.entries(RT_TPL).map(([k,t])=>`<button type="button" class="chip" data-tpl="${k}">${t.label}</button>`).join('')}</div><div class="gf">Or pick exercises day by day below.</div></div>`:''}
+   ${RT.week.map((day,i)=>`<div class="pfcard rtday${day.rest?' rest':''}" data-d="${i}"><div class="rtdh"><span class="rtwd">${DAYS[i]}</span>${day.rest?`<span class="rtrestl">Rest day</span>`:`<input type="text" class="rtdn" maxlength="40" value="${esc(day.n)}" aria-label="${DAYS[i]} name">`}</div>
+     <div class="rtchips">${RT_DAYNAMES.map(n=>`<button type="button" class="chip${(n==='Rest'?day.rest:(!day.rest&&day.n===n))?' on':''}" data-dn="${n}">${n}</button>`).join('')}</div>
+     ${day.rest?'':day.ex.map((e,j)=>`<div class="rtex"><div class="rtexh"><b>${esc(e.n)}</b><button type="button" class="btn q" data-mv="${i}:${j}" aria-label="Move up"${j===0?' disabled':''}>↑</button><button type="button" class="btn q" data-xd="${i}:${j}" aria-label="Remove ${esc(e.n)}">✕</button></div><div class="rtexr">${rtVideo(e.n)}<label class="rtnum"><input type="number" class="rtes" inputmode="numeric" min="1" max="10" value="${e.s}" aria-label="Sets"><span>sets</span></label><label class="rtnum wide"><input type="text" class="rter" maxlength="24" value="${esc(e.r)}" aria-label="Reps"><span>reps</span></label></div><small class="rtm">${esc(rtMus(e.n))}</small></div>`).join('')}
+     ${day.rest?'':`<button type="button" class="btn q rtadd" data-pick="${i}">+ Add exercises</button>`}</div>`).join('')}
    ${has?`<button type="button" class="btn q danger" id="rtRemove">Remove my routine</button>`:''}`;
-  document.getElementById('rtMsg').textContent='';
-  b.querySelector('#rtRead').onclick=()=>{ const t=b.querySelector('#rtPaste').value; if(!t.trim()){ document.getElementById('rtMsg').textContent='Paste your routine first.'; return; } const r=rtParse(t); if(!r.days.length){ document.getElementById('rtMsg').textContent='No days or moves found. Start each day with a line like "DAY 1: PUSH".'; return; } rtSync(); RT.draft.days=r.days; RT.flags=r.flags; rtRender(); toast(r.days.length+' days read'); };
-  const st=b.querySelector('#rtStart'); if(st) st.onchange=()=>{ rtSync(); rtRender(); };
-  b.querySelectorAll('.rtrest').forEach(x=>x.onchange=()=>{ rtSync(); rtRender(); });
-  b.querySelectorAll('[data-up]').forEach(x=>x.onclick=()=>{ rtSync(); const i=+x.dataset.up; const a=RT.draft.days; [a[i-1],a[i]]=[a[i],a[i-1]]; rtRender(); });
-  b.querySelectorAll('[data-del]').forEach(x=>x.onclick=()=>{ rtSync(); RT.draft.days.splice(+x.dataset.del,1); rtRender(); });
-  b.querySelectorAll('[data-xd]').forEach(x=>x.onclick=()=>{ rtSync(); RT.draft.days[+x.dataset.xd].ex.splice(+x.dataset.xj,1); rtRender(); });
-  b.querySelectorAll('[data-add]').forEach(x=>x.onclick=()=>{ rtSync(); const day=RT.draft.days[+x.dataset.add]; if(day.ex.length>=15){ toast('15 moves a day at most'); return; } day.ex.push({n:'',t:'',s:day.rest?0:3,r:day.rest?'':'8-10'}); rtRender(); const ins=b.querySelectorAll(`.rtday[data-d="${x.dataset.add}"] .rten`); if(ins.length) ins[ins.length-1].focus(); });
-  b.querySelectorAll('.rten').forEach(x=>x.onchange=()=>{ rtSync(); rtRender(); });
-  const ad=b.querySelector('#rtAddDay'); if(ad) ad.onclick=()=>{ rtSync(); RT.draft.days.push({n:'Day '+(RT.draft.days.length+1),rest:0,ex:[]}); rtRender(); };
+  b.querySelectorAll('[data-tpl]').forEach(x=>x.onclick=()=>{ const t=RT_TPL[x.dataset.tpl]; RT.week=t.week.map(d=>d?{n:d[0],rest:0,ex:d[1].map(e=>rtExOf(e[0],e[1],e[2]))}:{n:'Rest',rest:1,ex:[]}); rtRender(); toast(t.label+' added. Change anything you like.'); });
+  b.querySelectorAll('[data-dn]').forEach(x=>x.onclick=()=>{ rtSync(); const day=RT.week[+x.closest('.rtday').dataset.d]; const n=x.dataset.dn; if(n==='Rest'){ if(day.ex.length&&!confirm('Make this a rest day? Its exercises are removed.')) return; day.rest=1; day.n='Rest'; day.ex=[]; } else { day.rest=0; day.n=n; } rtRender(); });
+  b.querySelectorAll('[data-mv]').forEach(x=>x.onclick=()=>{ rtSync(); const [i,j]=x.dataset.mv.split(':').map(Number); const a=RT.week[i].ex; [a[j-1],a[j]]=[a[j],a[j-1]]; rtRender(); });
+  b.querySelectorAll('[data-xd]').forEach(x=>x.onclick=()=>{ rtSync(); const [i,j]=x.dataset.xd.split(':').map(Number); RT.week[i].ex.splice(j,1); rtRender(); });
+  b.querySelectorAll('[data-pick]').forEach(x=>x.onclick=()=>{ rtSync(); RT.pick=+x.dataset.pick; RT.q=''; RT.g='All'; rtRender(); document.querySelector('#ovRoutine .sheet').scrollTop=0; });
   const rm=b.querySelector('#rtRemove'); if(rm) rm.onclick=async()=>{ if(!confirm('Remove your routine? The app goes back to building a plan for you. Your logged weights stay.')) return; try{ applyMe(await api('routine_put',RT.who,{routine:null})); try{ localStorage.removeItem('kl-womode-'+RT.who); }catch(e){} document.getElementById('ovRoutine').classList.remove('show'); render(); toast('Routine removed'); }catch(e){ document.getElementById('rtMsg').textContent=e.msg||'Could not reach the server.'; } }; }
-async function rtSave(){ rtSync(); const msg=document.getElementById('rtMsg'); const d=RT.draft;
-  const days=d.days.map(day=>({n:(day.n||'').trim(),rest:day.rest?1:0,ex:day.ex.filter(e=>e.n).map(e=>{ const o={n:e.n}; if(e.t) o.t=e.t; if(!day.rest){ o.s=e.s||3; o.r=e.r||'8-10'; } return o; })}));
-  if(!days.length){ msg.textContent='Add at least one day, or tap Read it after pasting.'; return; }
-  const bad=days.findIndex(x=>!x.n); if(bad>=0){ msg.textContent=`Day ${bad+1} needs a name.`; return; }
-  const empty=days.find(x=>!x.rest&&!x.ex.length); if(empty){ msg.textContent=`${empty.n} has no exercises. Add some or mark it as Rest.`; return; }
+function rtRenderPick(b){ const i=RT.pick, day=RT.week[i];
+  document.getElementById('rtIntro').textContent=`Adding to ${DAYS[i]} · ${day.n}. Tap a move to add it, tap again to take it off. ▶ Video shows how it is done.`;
+  b.innerHTML=`<div class="rtpickh"><button type="button" class="btn q" id="rtBack">‹ Done</button><input type="search" id="rtQ" placeholder="Search exercises" value="${esc(RT.q)}" aria-label="Search exercises" autocomplete="off"></div>
+   <div class="rtchips">${RT_GROUPS.map(g=>`<button type="button" class="chip${RT.g===g?' on':''}" data-g="${g}">${g}</button>`).join('')}</div><div id="rtList"></div>`;
+  b.querySelector('#rtBack').onclick=()=>{ RT.pick=null; rtRender(); };
+  b.querySelector('#rtQ').oninput=(ev)=>{ RT.q=ev.target.value; rtList(); };
+  b.querySelectorAll('[data-g]').forEach(x=>x.onclick=()=>{ RT.g=x.dataset.g; b.querySelectorAll('[data-g]').forEach(y=>y.classList.toggle('on',y===x)); rtList(); });
+  rtList(); }
+function rtList(){ const day=RT.week[RT.pick]; const el=document.getElementById('rtList'); if(!el) return; const q=RT.q.trim().toLowerCase();
+  const items=RT_LIB.filter(x=>(RT.g==='All'||x[2]===RT.g)&&(!q||x[0].toLowerCase().includes(q)||x[3].join(' ').includes(q)));
+  el.innerHTML=items.length?items.map(x=>{ const on=day.ex.some(e=>e.n===x[0]); return `<div class="rtpick${on?' on':''}"><button type="button" class="rtpickb" data-add="${esc(x[0])}" aria-pressed="${on}"><b>${esc(x[0])}</b><small>${x[2]} · ${esc(rtMus(x[0]))} · ${x[4]} × ${esc(x[5])}</small></button>${rtVideo(x[0])}<span class="rtck" aria-hidden="true">${on?'✓':'+'}</span></div>`; }).join(''):'<div class="gf">No exercise matches. Try another word.</div>';
+  el.querySelectorAll('[data-add]').forEach(x=>x.onclick=()=>{ const n=x.dataset.add; const k=day.ex.findIndex(e=>e.n===n); if(k>=0) day.ex.splice(k,1); else { if(day.ex.length>=15){ toast('15 exercises a day at most'); return; } day.ex.push(rtExOf(n)); } rtList(); }); }
+async function rtSave(){ rtSync(); const msg=document.getElementById('rtMsg'); const w=RT.week;
+  if(w.every(d=>d.rest)){ msg.textContent='Pick at least one training day, or tap a template.'; return; }
+  const bad=w.findIndex(d=>!d.rest&&!d.ex.length); if(bad>=0){ msg.textContent=`${DAYS[bad]} has no exercises. Add some or make it a rest day.`; return; }
+  const noname=w.findIndex(d=>!d.rest&&!d.n.trim()); if(noname>=0){ msg.textContent=`Give ${DAYS[noname]} a name.`; return; }
+  const days=w.map(d=>({n:(d.rest?'Rest':d.n.trim()),rest:d.rest?1:0,ex:d.rest?[]:d.ex.map(e=>({n:e.n,s:e.s,r:e.r}))}));
   msg.textContent='Saving…';
-  try{ const j=await api('routine_put',RT.who,{routine:{start:+d.start||0,days}}); applyMe(j); try{ localStorage.setItem('kl-womode-'+RT.who,'mine'); }catch(e){} document.getElementById('ovRoutine').classList.remove('show'); render(); toast('Routine saved'); }
+  try{ const j=await api('routine_put',RT.who,{routine:{start:0,days}}); applyMe(j); try{ localStorage.setItem('kl-womode-'+RT.who,'mine'); }catch(e){} document.getElementById('ovRoutine').classList.remove('show'); render(); toast('Routine saved'); }
   catch(e){ msg.textContent=e.msg||(e.message==='auth'?'Sign in again.':'Could not reach the server.'); } }
 document.getElementById('rtSave').onclick=rtSave;
 document.getElementById('rtCancel').onclick=()=>document.getElementById('ovRoutine').classList.remove('show');

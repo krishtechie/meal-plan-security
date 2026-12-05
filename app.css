@@ -1077,3 +1077,29 @@ html[data-theme=dark] .ioseg-ind{background:#3a3a3c;box-shadow:0 2px 8px rgba(0,
 #rtBody .rtexr input.rter{flex:1 1 auto;width:auto}
 #rtBody .rtex{padding-bottom:8px;border-bottom:1px solid var(--line)}
 #rtBody .rtexr input.rter{flex:1 1 0;min-width:0}
+
+/* v18.4.1 routine picker */
+.rtchips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
+.rtchips .chip{font:inherit;font-size:13px;font-weight:600;padding:6px 11px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--text);cursor:pointer}
+.rtchips .chip.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.rtday.rest{opacity:.85}
+.rtrestl{font-weight:600;color:var(--muted)}
+#rtBody .rtexh{display:flex;align-items:center;gap:6px}
+#rtBody .rtexh b{flex:1;font-size:15px}
+#rtBody .rtexr{flex-wrap:nowrap;align-items:center;margin-top:6px}
+#rtBody .rtexr .rtvid{flex:none;margin:0}
+.rtnum{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--muted)}
+.rtnum.wide{flex:1;min-width:0}
+#rtBody .rtnum input.rtes{flex:0 0 46px;width:46px}
+#rtBody .rtnum input.rter{flex:1 1 0;min-width:0;width:auto}
+.rtadd{display:block;width:100%;margin-top:6px;color:var(--acc);font-weight:600}
+.rtpickh{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.rtpickh input{flex:1;min-width:0}
+.rtpick{display:flex;align-items:center;gap:8px;padding:10px 4px;border-bottom:1px solid var(--line)}
+.rtpickb{flex:1;min-width:0;text-align:left;background:none;border:0;padding:0;font:inherit;color:var(--text);cursor:pointer}
+.rtpickb b{display:block;font-size:15px}
+.rtpickb small{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+.rtpick .rtvid{flex:none;margin:0}
+.rtck{flex:none;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;background:var(--card);color:var(--acc);border:1px solid var(--line)}
+.rtpick.on .rtck{background:var(--acc);color:#fff;border-color:var(--acc)}
+#rtQ{font:inherit;font-size:16px;padding:9px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--text);-webkit-appearance:none}
