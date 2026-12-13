@@ -2095,7 +2095,25 @@ function canWriteWho(k){ return !CLOUD.me || CLOUD.me.role==='owner' || String(C
 const BOOT_T0=Date.now(); let BOOT_DONE=false;
 function bootDone(){ if(BOOT_DONE) return; BOOT_DONE=true; const el=document.getElementById('boot'); if(!el) return; const wait=Math.max(0,550-(Date.now()-BOOT_T0)); setTimeout(()=>{ el.classList.add('out'); setTimeout(()=>el.remove(),400); },wait); }
 setTimeout(bootDone,3000);
-function render(){ bootDone();
+// v19.5 Home: four rings (food, training, water, weight) and the day's workout card.
+function ringSvg(f,cls){ const r=26, C=2*Math.PI*r, x=Math.min(1,Math.max(0,f||0)); return `<svg class="rgs ${cls||''}" viewBox="0 0 64 64" aria-hidden="true"><circle class="rgt" cx="32" cy="32" r="${r}"/>${x>0?`<circle class="rgf" cx="32" cy="32" r="${r}" stroke-dasharray="${(C*x).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 32 32)"/>`:''}${x>=1?'<path class="rgk" d="M24 33l6 6 11-13"/>':''}</svg>`; }
+function dayWorkout(){ const plan=planFor(P()); const td=plan.days.find(d=>d.day===S.day)||null; const date=ymd(weekDate(S.day)); return {td, date, sess:sessOf(date), rest:!td||td.kind==='rest'}; }
+function ringsHtml(k,tk,fut){ const ps=PS(); const date=ymd(weekDate(S.day)); const L=(ps.log||{})[dkey()]||{}; const cups=10; const w=(ps.weights||[]).find(x=>x.d===date); const wo=dayWorkout(); const n=(x)=>Number(x).toLocaleString('en-CA');
+  const cell=(id,f,cls,label,val,go)=>`<button type="button" class="rg" id="${id}" data-go="${go}">${ringSvg(f,cls)}<b>${label}</b><span>${val}</span></button>`;
+  return cell('rgFood',tk?k/tk:0,k>tk?'over':'','Food',`${n(k)} / ${n(tk)}`,'food')
+    + cell('rgTrain',wo.rest?0:wo.sess?1:0,wo.rest?'off':'','Training',wo.rest?'Rest day':wo.sess?'Done':'0 / 1','workout')
+    + cell('rgWater',(L.water||0)/cups,'','Water',fut?'On the day':`${L.water||0} / ${cups} cups`,'water')
+    + cell('rgWeight',w?1:0,'','Weight',w?`${w.kg!=null?w.kg:w.w!=null?w.w:''} kg`.replace(/^ kg$/,'Logged'):'Not yet','weight'); }
+function ringsWire(){ document.querySelectorAll('#rings .rg').forEach(b=>b.onclick=()=>{ const go=b.dataset.go; if(go==='workout'||go==='weight'){ S.view=go; render(); return; } const el=document.getElementById(go==='water'?'checkin':'meals'); if(el) el.scrollIntoView({behavior:'smooth',block:'start'}); });
+  const sw=document.getElementById('twStart'); if(sw) sw.onclick=()=>{ S.view='workout'; render(); window.scrollTo(0,0); }; }
+function ringsRefresh(){ const el=document.getElementById('rings'); if(!el||S.view!=='plan') return; const all=dayPlan().flatMap(m=>m.items); const rest=document.getElementById('rest').checked; el.innerHTML=ringsHtml(tot(all).k,P().target.k-(rest?P().restCut:0),isFuture()); ringsWire(); }
+function todayWoHtml(){ const wo=dayWorkout(); const todayIdx=(new Date().getDay()+6)%7; const isToday=S.week===0&&S.day===todayIdx; const head=(isToday?"Today's":FULL[S.day]+"'s")+' workout';
+  if(!wo.td) return '';
+  const td=wo.td; const names=(td.ex||[]).map(e=>e.u?esc(e.n):nm(e.n)); const nEx=names.length;
+  const sub=wo.rest?'No session. Keep the steps up and stretch for ten minutes.':(names.slice(0,3).join(', ')+(nEx>3?` and ${nEx-3} more`:'')+'.');
+  const meta=wo.rest?'':wo.sess?`Done${wo.sess.t?' · '+wo.sess.t+' min':''}`:(nEx?`${nEx} move${nEx===1?'':'s'}${td.core?' + core':''}`:'');
+  return `<div class="twcard${wo.sess?' done':''}"><div class="twtop"><small>${esc(head.toUpperCase())}</small><span>${meta}</span></div><h3>${esc(wo.rest?'Rest day':td.name)}</h3><p>${sub}</p>${wo.rest?'':`<button type="button" class="twgo" id="twStart">${wo.sess?'Open workout':isToday?'Start workout':'See workout'}</button>`}</div>`; }
+function render(){ bootDone(); document.body.dataset.view=S.view;
   document.body.classList.toggle('ro',!canWriteWho(S.who));
   // Tabs remember their own scroll position (like iOS). Re-render in place keeps it; switching restores the tab's last spot.
   S.scroll=S.scroll||{}; if(_lastView) S.scroll[_lastView+(_lastView==='plan'?S.day:'')]=window.scrollY;
@@ -2181,11 +2199,9 @@ function renderPlan(){
   const mini=(val,tgt,cls)=>{ const r=15,C=2*Math.PI*r,f=Math.min(1,Math.max(0,val/tgt)); return `<svg class="mini ${cls}" viewBox="0 0 40 40"><circle class="mbg" cx="20" cy="20" r="${r}"/><circle class="mfg" cx="20" cy="20" r="${r}" stroke-dasharray="${(C*f).toFixed(1)} ${C.toFixed(1)}"/></svg>`; };
   const bar=(cls,label,val,tgt,ic,over)=>{ const pc=Math.min(100,Math.round(val/tgt*100)); return `<div class="bar ${cls}${over?' over':''}"><span class="mwrap">${mini(val,tgt,cls)}<span class="ico ${ic} tile">${ICON[ic]}</span></span><div class="bart"><div class="barl"><b>${label}</b><span>${val} / ${tgt} g</span></div><div class="bartrack"><i data-w="${pc}"></i></div></div></div>`; };
   document.getElementById('totals').innerHTML = `
+    <div class="rings" id="rings">${ringsHtml(T.k,tk,fut)}</div>
+    ${todayWoHtml()}
     <div class="hero">
-      <div class="gcard">
-        <div class="gwrap">${gauge(T.k,tk,gcol)}<div class="glab ${kcls}" data-l="${glabel}"><span>${glabel}</span><b>${fut?T.k:Math.abs(left)}</b><small>kcal</small></div></div>
-        <div class="gpill">${T.k} / ${tk} kcal</div>
-      </div>
       <div class="bars">
         ${bar('p','Protein',T.p,tp,'prot',false)}
         ${bar('c','Carbs',T.c,cMax,'carb',T.c>cMax)}
@@ -2193,6 +2209,7 @@ function renderPlan(){
       </div>
       <div class="pace">${fut?`Suggested plan: ${T.k} kcal, ${T.p} g protein. Adjust it on the day.`:`${status}. ${maint-T.k>0?'−':'+'}${Math.abs(maint-T.k)} kcal vs maintenance, about ${Math.abs((maint-T.k)*7/7700).toFixed(1)} kg a week at this pace.`}</div>
     </div>`;
+  ringsWire();
   document.querySelectorAll('.bartrack i').forEach(i=>{ i.style.width=i.dataset.w+'%'; });
   renderWarnings(plan,T,tk,tp);
   renderCheckin();
@@ -2231,7 +2248,7 @@ function renderCheckin(){
     </div>
     <div class="cknote">Evening routine: gym 5 to 6, dinner by 7:30, 10 min walk, screens off 30 min before bed. Weigh in the morning after the bathroom, before water.</div>
   </div>`;
-  el.querySelectorAll('.cup').forEach(b=>b.onclick=()=>{ const n=+b.dataset.cup; L.water = (L.water===n)? n-1 : n; save(); renderCheckin(); });
+  el.querySelectorAll('.cup').forEach(b=>b.onclick=()=>{ const n=+b.dataset.cup; L.water = (L.water===n)? n-1 : n; save(); renderCheckin(); ringsRefresh(); });
   el.querySelector('#ckSteps').onchange=e=>{ L.steps=e.target.value; save(); renderCheckin(); };
   [['ckBed','bed'],['ckWake','wake']].forEach(([id,k])=>{ const row=el.querySelector('#'+id); const cell=el.querySelector('#'+id+'Cell'); const tv=cell.querySelector('.tv');
     const commit=()=>{ const h=+row.querySelector('.th').value, m=+row.querySelector('.tm').value, ap=row.querySelector('.tap').value; const H=(h%12)+(ap==='PM'?12:0); L[k]=String(H).padStart(2,'0')+':'+String(m).padStart(2,'0'); tv.textContent=fmtT(toMin(L[k])); tv.classList.remove('dim'); save(); };
@@ -2654,7 +2671,7 @@ document.querySelectorAll('.nav button[data-view]').forEach(b=>b.onclick=()=>{S.
 // ---- Appearance: system / light / dark ----
 function applyTheme(t){ const h=document.documentElement; if(t==='light'||t==='dark') h.setAttribute('data-theme',t); else h.removeAttribute('data-theme');
   const dark = t==='dark' || (t!=='light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
-  const mc=document.getElementById('themeColor'); if(mc) mc.content = dark ? '#000000' : '#f2f3f7';
+  const mc=document.getElementById('themeColor'); if(mc) mc.content = window.innerWidth<900 ? '#0C0F14' : dark ? '#000000' : '#f2f3f7';
   document.querySelectorAll('#themeSeg button').forEach(b=>b.classList.toggle('on',b.dataset.theme===t)); }
 (function(){ let t='system'; try{ t=localStorage.getItem('kl-theme')||'system'; }catch(e){} applyTheme(t);
   document.querySelectorAll('#themeSeg button').forEach(b=>b.onclick=()=>{ try{ localStorage.setItem('kl-theme',b.dataset.theme); }catch(e){} applyTheme(b.dataset.theme); });

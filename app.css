@@ -1205,3 +1205,38 @@ html[data-theme=dark] .obhero,html[data-theme=dark] .obplan{background:#1c1c1e}
 .authlinks{margin-top:10px}#ovKey #keySkip{margin-top:10px}
 .keepbtn{width:100%;white-space:normal;line-height:1.3}
 .frm .btn.pri,.timepick .tdone{min-height:44px;border-radius:22px;font-size:15px;padding:10px 18px}
+/* v19.5 Home: dark header with the week strip, four rings, the day's workout card */
+.rings{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;background:var(--card);border-radius:24px;box-shadow:var(--sh2);padding:14px 6px 12px;margin-bottom:12px}
+.rg{border:0;background:transparent;color:var(--text);font:inherit;display:flex;flex-direction:column;align-items:center;gap:2px;padding:0;min-width:0;cursor:pointer}
+.rg b{font-size:13px;font-weight:600;margin-top:4px}.rg span{font-size:11.5px;color:var(--muted);white-space:nowrap}
+.rgs{width:64px;height:64px}.rgt{fill:none;stroke:var(--line2);stroke-width:7}.rgf{fill:none;stroke:#FFC928;stroke-width:7;stroke-linecap:round}
+.rgs.over .rgf{stroke:var(--red)}.rgs.off .rgt{stroke-dasharray:3 6}.rgk{fill:none;stroke:var(--text);stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+.twcard{background:#0C0F14;color:#fff;border-radius:24px;padding:18px;display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.twtop{display:flex;justify-content:space-between;align-items:center;gap:8px}.twtop small{font-size:12px;font-weight:600;letter-spacing:1px;color:#FFC928}.twtop span{font-size:12.5px;color:#C5CEDD;white-space:nowrap}
+.twcard h3{font-size:24px;font-weight:700;letter-spacing:-.02em;color:#fff}.twcard p{font-size:13.5px;line-height:1.5;color:#C5CEDD;margin:0}
+.twgo{align-self:flex-start;margin-top:4px;border:0;background:#FFC928;color:#0C0F14;font:inherit;font-size:15px;font-weight:700;border-radius:22px;min-height:44px;padding:10px 20px;cursor:pointer}
+.twcard.done .twgo{background:#1B1F27;color:#fff}
+html[data-theme=dark] .twcard{background:#1c1c1e}
+@media (prefers-color-scheme:dark){html:not([data-theme=light]) .twcard{background:#1c1c1e}}
+#totals .hero{grid-template-columns:1fr}
+#totals .bars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#totals .bar{padding:10px 10px 12px;flex-direction:column;align-items:flex-start;gap:6px}
+#totals .bar .mwrap{display:none}#totals .bar .bart{width:100%}
+#totals .barl{flex-direction:column;align-items:flex-start;gap:1px}#totals .barl span{font-size:12.5px;white-space:nowrap}
+@media (min-width:900px){ #totals .bars{grid-template-columns:1fr} #totals .bar{flex-direction:row;align-items:center} #totals .bar .mwrap{display:block} }
+@media (max-width:899px){
+  .app{padding-top:0}
+  .hdr{background:#0C0F14;color:#fff;backdrop-filter:none;-webkit-backdrop-filter:none;padding-top:calc(12px + env(safe-area-inset-top));padding-bottom:12px;border-radius:0 0 24px 24px;margin-bottom:12px}
+  .hdr .brand>div:last-child{display:flex;flex-direction:column-reverse}
+  .hdr .brand h1{color:#fff;font-size:20px}.hdr .brand small{display:block;color:#C5CEDD;font-size:12.5px}
+  .hdr .seg{background:#1B1F27}.hdr .seg button{color:#fff}.hdr .seg button.on{background:#2B313C;box-shadow:none}
+  .hdr .icon{background:#1B1F27;color:#C5CEDD;border-radius:50%}.hdr .sync{color:#C5CEDD}.hdr #demoBar{color:#fff}
+  body[data-view=plan] .hdr{border-radius:0;margin-bottom:0}
+  #vPlan .weekcard{background:#0C0F14;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;margin:0 -16px 14px;padding:0 12px 14px;border-radius:0 0 24px 24px}
+  #vPlan .wklbl{color:#fff}#vPlan .wklbl:hover{background:#1B1F27}#vPlan .wkbtn{background:#1B1F27;color:#fff}
+  #vPlan .dayc small{color:#C5CEDD}#vPlan .dayc b{color:#fff}#vPlan .dayc.past b{color:#8E97A8}#vPlan .dayc:hover b{background:#1B1F27}
+  #vPlan .dayc.on b{background:#fff;color:#0C0F14}#vPlan .dayc.on small{color:#fff}#vPlan .dayc.today small:after{background:#FFC928}
+}
+@media (display-mode:standalone) and (max-width:899px){ .hdr{padding-top:calc(12px + env(safe-area-inset-top))} }
+@media (max-width:899px){ html[data-theme=dark] .hdr,html[data-theme=dark] #vPlan .weekcard{background:#17191f} }
+@media (max-width:899px) and (prefers-color-scheme:dark){ html:not([data-theme=light]) .hdr,html:not([data-theme=light]) #vPlan .weekcard{background:#17191f} }
