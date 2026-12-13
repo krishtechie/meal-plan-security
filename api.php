@@ -333,6 +333,7 @@ function validateProfile($p): ?string {
     if ($f === 'wkType') { if (!in_array($v, ['gym', 'home', 'walk', 'yoga', 'sport', 'none'], true)) return 'bad workout'; continue; }
     if ($f === 'wkTime') { if (!in_array($v, ['am', 'pm'], true)) return 'bad workout time'; continue; }
     if ($f === 'level') { if (!in_array($v, ['new', 'some', 'regular'], true)) return 'bad level'; continue; }
+    if ($f === 'kit') { if (!is_array($v) || count($v) > 16) return 'bad kit'; foreach ($v as $c) { if (!in_array($c, ['dumbbells', 'kettlebell', 'bands', 'ankle', 'blocks', 'pullup', 'bench', 'barbell', 'plates', 'step', 'backpack', 'rope', 'roller', 'ball', 'sliders', 'abwheel'], true)) return 'bad kit item'; } continue; }
     if ($f === 'equip') { if (!in_array($v, ['gym', 'dumbbells', 'kettlebell', 'bands', 'body'], true)) return 'bad equipment'; continue; }
     if ($f === 'meals') { if (!is_array($v) || count($v) > 12) return 'bad meals'; foreach ($v as $m) { if (!is_array($m) || !isset($m['name'], $m['time']) || !is_string($m['name']) || mb_strlen($m['name']) > 40 || !is_string($m['time']) || mb_strlen($m['time']) > 30) return 'bad meal'; foreach (['nv', 'v', 'vNoEgg'] as $l) { if (isset($m[$l])) { if (!is_array($m[$l]) || count($m[$l]) > 20) return 'bad meal list'; foreach ($m[$l] as $it) { $id = is_array($it) ? ($it[0] ?? '') : $it; if (!is_string($id) || !preg_match('/^[a-z0-9_]{1,40}$/', $id)) return 'bad meal item'; } } } } continue; }
     if (in_array($f, ['id', 'role', 'verified', 'email', 'hasPassword'], true)) continue;   // read-only echoes from the app
@@ -387,10 +388,10 @@ if ($a === 'profile_put') {
     if ($f === 'notes') { $clean[$f] = array_values(array_map(fn($n) => trim(strip_tags($n)), $v)); }
     elseif ($f === 'meals') { $clean[$f] = array_values(array_map(fn($m) => ['name' => trim(strip_tags($m['name'])), 'time' => trim(strip_tags($m['time'])), 'nv' => array_values($m['nv'] ?? []), 'v' => array_values($m['v'] ?? []), 'vNoEgg' => array_values($m['vNoEgg'] ?? [])], $v)); }
     elseif (is_string($v)) { $clean[$f] = trim(strip_tags($v)); }
-    elseif (in_array($f, ['vegDays', 'cuisines', 'avoid', 'rules', 'fastDays'], true)) { $clean[$f] = array_values(array_unique($v)); }
+    elseif (in_array($f, ['vegDays', 'cuisines', 'avoid', 'rules', 'fastDays', 'kit'], true)) { $clean[$f] = array_values(array_unique($v)); }
     else { $clean[$f] = +$v; }
   }
-  $prev = json_decode($target['profile'] ?? '{}', true); if (is_array($prev) && isset($prev['routine'])) $clean['routine'] = $prev['routine'];   // the routine is saved by routine_put only
+  $prev = json_decode($target['profile'] ?? '{}', true); if (is_array($prev) && isset($prev['routine'])) $clean['routine'] = $prev['routine']; if (is_array($prev) && isset($prev['kit']) && !isset($clean['kit'])) $clean['kit'] = $prev['kit'];   // other profile saves keep the home kit list   // the routine is saved by routine_put only
   if ($name === '') fail(422, 'rejected', 'name required');
   q('UPDATE users SET name=?, profile=? WHERE id=?', [$name, json_encode($clean, JSON_UNESCAPED_UNICODE), $target['id']]);
   audit('ok'); ok(meOut(row('SELECT * FROM users WHERE id=?', [$user['id']])));
