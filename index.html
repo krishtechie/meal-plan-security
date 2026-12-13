@@ -35,7 +35,7 @@
 <link rel="apple-touch-startup-image" href="splash/750x1334-light.png?v=3" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (prefers-color-scheme: light)">
 <link rel="apple-touch-startup-image" href="splash/750x1334-dark.png?v=3" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (prefers-color-scheme: dark)">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=3">
-<link rel="stylesheet" href="app.css?v=109">
+<link rel="stylesheet" href="app.css?v=110">
 </head>
 <body>
 <div id="boot" aria-hidden="true"><div class="boot-logo"><svg viewBox="0 0 512 512" fill="#fff" aria-hidden="true"><path d="M80 272h352a16 16 0 0 1 16 16c0 95-77 172-184 172S80 383 80 288a16 16 0 0 1 16-16z"/><rect x="239" y="118" width="34" height="150" rx="10"/><path d="M256 150c-50-6-94-44-108-96 52 0 96 28 108 76z"/><path d="M256 150c50-6 94-44 108-96-52 0-96 28-108 76z"/></svg></div><div class="boot-name">Fitbitly</div></div>
@@ -86,6 +86,7 @@
 
   <section id="vWeek" hidden>
     <div class="title"><h2 id="wkTitle"></h2></div>
+    <div class="card wkchart" id="wkChart"></div>
     <div id="score"></div>
     <div class="note" data-s="s6">Totals for each day as logged. Tap a row to open that day.</div>
     <div class="tblwrap"><table><thead><tr><th>Day</th><th>Type</th><th>kcal</th><th>Protein</th><th class="hide-m">Carbs</th><th class="hide-m">Fat</th></tr></thead><tbody id="wkBody"></tbody></table></div>
@@ -101,12 +102,12 @@
   <section id="vWeight" hidden>
     <div class="title"><h2 id="wtTitle"></h2></div>
     <div class="note">Weigh in the morning after the bathroom, before food. Synced to every device in the household.</div>
+    <div class="kpis3" id="wtStats"></div>
     <div class="card form" id="wtForm">
       <label class="cell"><span class="cl">Date</span><span class="cv picker"><b id="wtDateLbl">Today</b><input type="date" id="wtDate" aria-label="Date"></span></label>
       <label class="cell"><span class="cl">Weight</span><span class="cv"><input type="number" step="0.1" inputmode="decimal" autocomplete="off" name="weight-kg" id="wtVal" placeholder="0.0" aria-label="Weight in kg"><em>kg</em></span></label>
       <button class="btn pri wide" id="wtAdd">Add weigh-in</button>
     </div>
-    <div class="kpis3" id="wtStats"></div>
     <div class="card chart" id="wtChart"></div>
     <div class="tblwrap"><table><thead><tr><th>Date</th><th>kg</th><th>7-day avg</th><th></th></tr></thead><tbody id="wtBody"></tbody></table></div>
   </section>
@@ -348,10 +349,10 @@
     <div class="gh">Activity</div>
     <div class="grp"><button class="row navr" id="openAudit"><div class="rl"><span class="rico c-orange"><svg viewBox="0 0 24 24"><path d="M8 6.5h11M8 12h11M8 17.5h11"/><circle cx="4.8" cy="6.5" r=".9"/><circle cx="4.8" cy="12" r=".9"/><circle cx="4.8" cy="17.5" r=".9"/></svg></span><span>View activity log</span></div><i class="chev"></i></button></div>
     <div class="gf">Every sign-in, sync and save on the server, with the result and which device it came from.</div>
-    <div class="ver" id="appVer">Fitbitly v19.5.1</div>
+    <div class="ver" id="appVer">Fitbitly v19.6.0</div>
   </div>
 </div>
 
-<script src="app.js?v=109" defer></script>
+<script src="app.js?v=110" defer></script>
 </body>
 </html>

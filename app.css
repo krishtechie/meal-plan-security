@@ -1240,3 +1240,60 @@ html[data-theme=dark] .twcard{background:#1c1c1e}
 @media (display-mode:standalone) and (max-width:899px){ .hdr{padding-top:calc(12px + env(safe-area-inset-top))} }
 @media (max-width:899px){ html[data-theme=dark] .hdr,html[data-theme=dark] #vPlan .weekcard{background:#17191f} }
 @media (max-width:899px) and (prefers-color-scheme:dark){ html:not([data-theme=light]) .hdr,html:not([data-theme=light]) #vPlan .weekcard{background:#17191f} }
+/* v19.6 Workout, Week and Weight in the new style */
+.wo.sess{border:0;box-shadow:var(--sh1);padding:0 16px 14px;overflow:hidden}.wo.sess.done{border:0}
+.wo.today{box-shadow:var(--sh1)}
+.wo.sess .sesshd{display:flex;flex-direction:column;align-items:stretch;gap:8px;background:#0C0F14;color:#fff;margin:0 -16px 12px;padding:18px;border-radius:0 0 24px 24px}
+.sesstop{display:flex;justify-content:space-between;align-items:center;gap:8px}.sesstop small{font-size:12px;font-weight:600;letter-spacing:1px;color:#FFC928}.sesstop span{font-size:12.5px;color:#C5CEDD;white-space:nowrap}
+.wo.sess .sesst{font-size:24px;font-weight:700;letter-spacing:-.02em;color:#fff}.wo.today .wol b{color:var(--text)}
+.wo.sess .sesss{font-size:13.5px;line-height:1.5;color:#C5CEDD}
+.wo.sess .sesshd .twgo{margin-top:2px}
+.sessok{align-self:flex-start;background:#FFC928;color:#0C0F14;font-size:13px;font-weight:700;border-radius:14px;padding:5px 12px}
+.wowk{display:flex;justify-content:space-between;align-items:center;margin:16px 4px 8px;font-size:12.5px;color:var(--muted)}.wowk span:first-child{font-size:12px;font-weight:600;letter-spacing:1px}
+.wo .wohd{justify-content:flex-start;gap:12px}.wo .wohd .wol{flex:1}
+.wochip{width:40px;height:40px;border-radius:12px;background:var(--card2);color:var(--text);font-size:12px;font-weight:700;display:grid;place-items:center;flex:none}
+.wo.rest .wochip,.wo.rest .wol b{color:var(--muted)}
+.wotick{width:26px;height:26px;border-radius:50%;background:#FFC928;flex:none;display:grid;place-items:center}
+.wotick:after{content:"";width:10px;height:5px;border-left:2.6px solid #0C0F14;border-bottom:2.6px solid #0C0F14;transform:rotate(-45deg) translateY(-1px)}
+.wo.closed{padding:9px 14px;border-radius:20px;margin-bottom:8px}
+.rtcta{background:var(--acc3);border-radius:20px;padding:14px 16px;display:flex;align-items:center;gap:12px;margin:12px 0}
+.rtcta div{flex:1;display:flex;flex-direction:column;gap:2px}.rtcta b{font-size:14px}.rtcta span{font-size:12.5px;color:var(--muted)}
+.rtbtn{border:0;background:var(--acc);color:var(--onAcc);font:inherit;font-size:14px;font-weight:600;border-radius:20px;min-height:40px;padding:8px 16px;cursor:pointer;white-space:nowrap}
+.wkchart{padding:16px;border-radius:24px;margin-bottom:12px}
+.wkch{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}.wkch b{font-size:17px;font-weight:600}
+.wkch span{font-size:12.5px;font-weight:600;background:var(--acc3);border-radius:12px;padding:4px 10px}
+.wkbars{position:relative;display:flex;gap:4px}
+.wkline{position:absolute;left:0;right:0;border-top:1.5px dashed var(--dim)}
+.wklab{position:absolute;right:0;font-style:normal;font-size:11px;color:var(--muted);background:var(--card);padding-left:4px}
+.wkb{flex:1;border:0;background:transparent;font:inherit;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:6px;padding:0;cursor:pointer}
+.wkcol{height:96px;display:flex;align-items:flex-end}.wkcol i{display:block;width:22px;border-radius:7px;background:#FFC928}
+.wkb.mid .wkcol i{background:var(--orange)}.wkb.bad .wkcol i{background:var(--red)}.wkb.none .wkcol i{background:var(--line2)}
+.wkb small{font-size:12px}.wkb.today small{color:var(--text);font-weight:700}
+.scard{border-radius:24px;padding:16px}
+.scard .stiles{grid-template-columns:repeat(3,minmax(0,1fr))}
+.scard .st:last-child:nth-child(3n+1){grid-column:1/-1}
+.scard .rvtip{background:#0C0F14;color:#fff;border:0;border-radius:20px;padding:14px 16px;margin:12px 0 0;font-size:14px;line-height:1.5}
+html[data-theme=dark] .scard .rvtip{background:#2c2c2e}
+.wthero{background:#0C0F14;color:#fff;border-radius:24px;padding:18px;display:flex;flex-direction:column;gap:12px;margin-bottom:12px}
+.wth1{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
+.wth1 small{font-size:12px;font-weight:600;letter-spacing:1px;color:#FFC928;display:block}
+.wth1 b{font-size:40px;font-weight:700;letter-spacing:-.03em;line-height:1.15}.wth1 em{font-style:normal;font-size:16px;font-weight:600;color:#C5CEDD}
+.wthr{text-align:right;font-size:13px;line-height:1.5;color:#C5CEDD}.wthr span{color:#FFC928;font-weight:600}
+.wtbar{height:8px;border-radius:4px;background:#1B1F27;overflow:hidden}.wtbar i{display:block;height:8px;border-radius:4px;background:#FFC928}
+.wtends{display:flex;justify-content:space-between;font-size:12px;color:#C5CEDD;margin-top:-6px}
+html[data-theme=dark] .wthero,html[data-theme=dark] .wo.sess .sesshd{background:#1c1c1e}
+@media (prefers-color-scheme:dark){html:not([data-theme=light]) .wthero,html:not([data-theme=light]) .wo.sess .sesshd{background:#1c1c1e} html:not([data-theme=light]) .scard .rvtip{background:#2c2c2e}}
+@media (max-width:899px){
+  body[data-view=week] .title,body[data-view=workout] .title,body[data-view=weight] .title{display:none}
+  body[data-view=workout] .hdr{border-radius:0;margin-bottom:0}
+  #vWorkout .womode{margin:0 -16px 14px}
+  #vWorkout .wocard{background:#0C0F14;box-shadow:none;border-radius:0 0 24px 24px;padding:2px 16px 16px;gap:10px}
+  #vWorkout .wocard-t{color:#C5CEDD}
+  #vWorkout .wocard .ioseg{background:#1B1F27;border-radius:22px;padding:4px}
+  #vWorkout .wocard .ioseg button{color:#fff;border-radius:18px;padding:10px 6px;font-size:15px;opacity:1}
+  #vWorkout .wocard .ioseg button.on{color:#0C0F14}
+  #vWorkout .wocard .ioseg-ind{background:#fff;border-radius:18px;top:4px;bottom:4px;box-shadow:none}
+  #vWorkout .wocard .ioseg.small button{font-size:13px;padding:8px 4px}
+  html[data-theme=dark] #vWorkout .wocard{background:#17191f}
+}
+@media (max-width:899px) and (prefers-color-scheme:dark){ html:not([data-theme=light]) #vWorkout .wocard{background:#17191f} }

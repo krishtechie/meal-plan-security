@@ -1708,10 +1708,10 @@ function restStart(sec){ restStop(); REST.end=Date.now()+sec*1000; const tick=()
 function restStop(){ if(REST.t){ clearInterval(REST.t); REST.t=null; } }
 function renderWorkout(){
   const P0=P(); const plan=planFor(P0); const todayIdx=(new Date().getDay()+6)%7; const mode=woMode(); const own=P0.wkType||'gym'; const ownLabel=own==='walk'?'Walking':own==='yoga'?'Yoga':own==='sport'?'Sport':own==='none'?'Starter':'';
-  const mw=document.getElementById('woMode'); const modes=(hasRoutine(P0)?[['mine','My routine','📋']]:[]).concat(ownLabel?[['plan',ownLabel,own==='walk'?'🚶':own==='yoga'?'🧘':own==='sport'?'🏸':'✨']]:[]).concat([['gym','Gym','🏋️'],['home','Home','🏠']]);
-  mw.innerHTML=`<div class="wocard"><div class="wocard-t">Where are you training?</div>${ioseg(modes.map(([k,l,ic])=>({k,l,ic})),mode,'m')}${mode==='home'?`<div class="wocard-t">What you have</div>`+ioseg([{k:'dumbbells',l:'Dumbbells'},{k:'kettlebell',l:'Kettlebell'},{k:'bands',l:'Bands'},{k:'body',l:'Body'}],woEquip(),'e','small'):''}${canEdit(S.who)?`<button type="button" class="btn q rtlink" id="rtOpenWo">${hasRoutine(P0)?'Edit my routine':'Have your own gym routine? Set it up'}</button>`:''}</div>`;
+  const mw=document.getElementById('woMode'); const modes=(hasRoutine(P0)?[['mine','My routine','']]:[]).concat(ownLabel?[['plan',ownLabel,'']]:[]).concat([['gym','Gym',''],['home','Home','']]);
+  mw.innerHTML=`<div class="wocard"><div class="wocard-t">Where are you training?</div>${ioseg(modes.map(([k,l,ic])=>({k,l,ic})),mode,'m')}${mode==='home'?`<div class="wocard-t">What you have</div>`+ioseg([{k:'dumbbells',l:'Dumbbells'},{k:'kettlebell',l:'Kettlebell'},{k:'bands',l:'Bands'},{k:'body',l:'Body'}],woEquip(),'e','small'):''}</div>`;
   mw.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{ iosegMove(b); setTimeout(()=>woSetMode(b.dataset.m),140); }); mw.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{ iosegMove(b); setTimeout(()=>woSetEquip(b.dataset.e),140); });
-  { const ro=document.getElementById('rtOpenWo'); if(ro) ro.onclick=()=>rtOpen(S.who); } mw.querySelectorAll('.ioseg').forEach(iosegPlace); requestAnimationFrame(()=>mw.querySelectorAll('.ioseg').forEach(iosegPlace)); const today=ymd(new Date()); const viewingToday=S.week===0&&S.day===todayIdx;
+  mw.querySelectorAll('.ioseg').forEach(iosegPlace); requestAnimationFrame(()=>mw.querySelectorAll('.ioseg').forEach(iosegPlace)); const today=ymd(new Date()); const viewingToday=S.week===0&&S.day===todayIdx;
   document.getElementById('woTitle').textContent=P0.name+' · '+plan.name;
   document.getElementById('woSub').textContent=plan.sub+' '+plan.level;
   const w=document.getElementById('woDays'); w.innerHTML='';
@@ -1720,7 +1720,7 @@ function renderWorkout(){
   const td=plan.days.find(d=>d.day===todayIdx); const sess=sessOf(today);
   if(td){ const card=document.createElement('div'); card.className='wo today sess'+(sess?' done':''); const doable=td.kind!=='rest';
     const ps=PS(); const logged=(ps.wlog||{})[today]||{}; const n=td.ex.length; const doneN=td.ex.filter(e=>logged[e.n]&&(logged[e.n].w||logged[e.n].r)).length;
-    card.innerHTML=`<div class="sesshd"><div><div class="sesst">Today · ${esc(td.name)}</div><div class="sesss">${td.sub||(td.kind==='lift'?`${n} exercises${td.core?' + core finisher':''}`:td.kind==='rest'?'No session, keep the steps up':'')}${sess?` · done ${sess.t?sess.t+' min':''}`:''}</div></div>${doable&&!sess?`<button type="button" class="btn primary" id="sessFinish">Finish</button>`:sess?`<span class="sdone plain">✓</span>`:''}</div>
+    card.innerHTML=`<div class="sesshd"><div class="sesstop"><small>TODAY · ${FULL[todayIdx].toUpperCase()}</small><span>${td.kind==='lift'?`${n} move${n===1?'':'s'}${td.core?' + core':''}`:''}</span></div><div><div class="sesst">${esc(td.name)}</div><div class="sesss">${td.sub||(td.kind==='lift'?`${n} exercises${td.core?' + core finisher':''}`:td.kind==='rest'?'No session, keep the steps up':'')}${sess?` · done ${sess.t?sess.t+' min':''}`:''}</div></div>${doable&&!sess?`<button type="button" class="twgo" id="sessFinish">Finish workout</button>`:sess?`<span class="sessok">Done</span>`:''}</div>
       ${doable&&td.kind==='lift'?`<div class="restbar" id="restBar"><span class="rt">Rest</span>${[45,60,90,120].map(x=>`<button type="button" class="btn q" data-rest="${x}">${x} s</button>`).join('')}</div>`:''}
       ${td.ex.map(e=>exRow(e, doable&&!sess)).join('')}
       ${td.core&&td.kind==='lift'?(()=>{ const CC=plan.equip&&plan.equip!=='gym'?HOMECORE:CORE; const c=(todayIdx===1||todayIdx===3)?CC.B:CC.A; return `<div class="corehd">${c.name} · 8 min</div>`+c.ex.map(e=>`<div class="ex">${muscleMap(MUSCLES[e[0]]||[])}<div class="exbody"><div class="nm">${nm(e[0])}</div><div class="cue">${nm(e[1])}</div>${demoHtml(e[0])}</div><div class="sr">${nm(P0.sex==='f'?e[3]:e[2])}</div></div>`).join(''); })():''}
@@ -1731,12 +1731,14 @@ function renderWorkout(){
     w.appendChild(card); }
   const lg=document.createElement('div'); lg.className='legend'; lg.innerHTML=`<span class="lgsw"></span> Muscles worked. "Form guide" opens the Fitbod video for that move; moves Fitbod does not have show a picture. ${plan.scheme}`; w.appendChild(lg);
   S.woOpen=S.woOpen||{}; if(S.woOpen._init!==1){ S.woOpen={_init:1}; }
-  plan.days.forEach(d=>{ if(d.day===todayIdx) return; const open=!!S.woOpen[d.day]; const box=document.createElement('div'); box.className='wo'+(open?' open':' closed');
-    let h=`<button type="button" class="hd wohd" aria-expanded="${open}"><span class="wol"><b>${DAYS[d.day]} · ${esc(d.name)}</b><span>${d.sub||(d.kind==='lift'?d.ex.length+' exercises'+(d.core?' + core':''):'')}</span></span><span class="chev" aria-hidden="true"></span></button><div class="wobody">`;
+  { const now=new Date(); const dateOf=(i)=>{ const x=new Date(now); x.setDate(now.getDate()-todayIdx+i); return ymd(x); }; const lifts=plan.days.filter(d=>d.kind!=='rest'); const doneN=lifts.filter(d=>(PS().wsess||{})[dateOf(d.day)]).length; const lb=document.createElement('div'); lb.className='wowk'; lb.innerHTML=`<span>THIS WEEK</span><span>${doneN} of ${lifts.length} done</span>`; w.appendChild(lb); S._woDate=dateOf; }
+  plan.days.forEach(d=>{ if(d.day===todayIdx) return; const open=!!S.woOpen[d.day]; const dn=!!(PS().wsess||{})[S._woDate(d.day)]; const isRest=d.kind==='rest'; const box=document.createElement('div'); box.className='wo'+(open?' open':' closed')+(isRest?' rest':'');
+    let h=`<button type="button" class="hd wohd" aria-expanded="${open}"><span class="wochip" aria-hidden="true">${DAYS[d.day]}</span><span class="wol"><b>${esc(d.name)}</b><span>${d.sub||(d.kind==='lift'?d.ex.length+' exercises'+(d.core?' + core':''):'')}</span></span>${dn?'<span class="wotick" aria-label="Done"></span>':''}<span class="chev" aria-hidden="true"></span></button><div class="wobody">`;
     h+=d.ex.map(e=>exRow(e,false)).join('');
     if(d.core&&d.kind==='lift'){ const CC=plan.equip&&plan.equip!=='gym'?HOMECORE:CORE; const c=(d.day===1||d.day===3)?CC.B:CC.A; h+=`<div class="corehd">${c.name} · 8 min</div>`; c.ex.forEach(e=>{ h+=`<div class="ex">${muscleMap(MUSCLES[e[0]]||[])}<div class="exbody"><div class="nm">${nm(e[0])}</div><div class="cue">${nm(e[1])}</div>${demoHtml(e[0])}</div><div class="sr">${nm(P0.sex==='f'?e[3]:e[2])}</div></div>`; }); }
     if(d.foot) h+=`<div class="foot">${d.foot}</div>`; h+='</div>'; box.innerHTML=h; box.querySelector('.wohd').onclick=()=>{ S.woOpen[d.day]=!S.woOpen[d.day]; renderWorkout(); };
     w.appendChild(box); });
+  if(canEdit(S.who)){ const c=document.createElement('div'); c.className='rtcta'; c.innerHTML=`<div><b>${hasRoutine(P0)?'Your own gym routine':'Have your own gym routine?'}</b><span>${hasRoutine(P0)?'Change the exercises for each day.':'Pick your exercises for each day.'}</span></div><button type="button" class="rtbtn" id="rtOpenWo">${hasRoutine(P0)?'Edit':'Set it up'}</button>`; w.appendChild(c); c.querySelector('#rtOpenWo').onclick=()=>rtOpen(S.who); }
   w.querySelectorAll('.wlog').forEach(row=>{ const name=row.dataset.ex; const inW=row.querySelector('.lw'), inR=row.querySelector('.lr'), inS=row.querySelector('.ls'); const upd=()=>{ if(!canWriteWho(S.who)) return; const ps=PS(); ps.wlog=ps.wlog||{}; const key=ymd(new Date()); ps.wlog[key]=ps.wlog[key]||{}; const v={w:+inW.value||0,r:+inR.value||0,s:+inS.value||0}; if(!v.w&&!v.r&&!v.s) delete ps.wlog[key][name]; else ps.wlog[key][name]=v; save(); row.querySelector('.ldone').classList.toggle('on',!!(v.w&&v.r)); const sf=document.querySelector('.sessfoot'); if(sf){ const lg2=ps.wlog[key]; const td2=planFor(P()).days.find(d=>d.day===todayIdx); if(td2) sf.textContent=`${td2.ex.filter(e=>lg2[e.n]&&(lg2[e.n].w||lg2[e.n].r)).length} of ${td2.ex.length} logged`; } }; [inW,inR,inS].forEach(i=>i.onchange=upd); });
   const gen=document.createElement('div'); gen.className='rules'; gen.innerHTML=`<h3>How to train</h3><ul>
     <li><b>Warm up 5 min</b> on the bike or a brisk walk, then 2 light sets of the first exercise before your working sets.</li>
@@ -2121,6 +2123,7 @@ function render(){ bootDone(); document.body.dataset.view=S.view;
   const hh=new Date().getHours(); const greet=hh<12?'Good morning':hh<17?'Good afternoon':'Good evening';
   const gEl=document.getElementById('greet'); if(gEl){ gEl.textContent=(window.innerWidth<560?greet.replace('Good ','').replace(/^./,c=>c.toUpperCase()):greet)+', '+P().name; }
   const dEl=document.getElementById('today'); if(dEl){ dEl.textContent=new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'}); }
+  if(window.innerWidth<900&&S.view!=='plan'&&gEl&&dEl){ gEl.textContent={week:'Week',workout:'Workout',weight:'Weight'}[S.view]||gEl.textContent; dEl.textContent=S.view==='workout'?P().name+' · '+planFor(P()).name:S.view==='week'?P().name+(S.week===0?' · this week':S.week<0?' · '+Math.abs(S.week)+' week'+(S.week<-1?'s':'')+' ago':' · next week'):S.view==='weight'?'Your weight trend':dEl.textContent; }
   document.getElementById('allVeg').checked=ps.allVeg; document.getElementById('allNonVeg').checked=!!ps.allNonVeg; document.getElementById('eggsVeg').checked=ps.eggsVeg; document.getElementById('seafood').checked=!!ps.seafood;
   const vd=document.getElementById('vegDays'); vd.innerHTML=''; DAYS.forEach((n,i)=>{ const b=document.createElement('button'); const v=isVeg(i); b.className='vd'+(v?' veg':'')+((ps.allVeg||ps.allNonVeg)?' ovr':''); b.innerHTML=`${n}<small>${v?'VEG':'NON'}</small>`; b.onclick=()=>toggleVegDay(i); vd.appendChild(b); });
   renderWeekNav(); const d=document.getElementById('days'); d.innerHTML='';
@@ -2377,15 +2380,22 @@ function renderScore(){
   const grade = !n?'':(onT/n>=0.8&&pOK/n>=0.8)?'On track':(onT/n>=0.5)?'Getting there':'Off plan';
   el.innerHTML=`<div class="scard"><div class="schd"><b>${S.week===0?'This week so far':'Week summary'}</b><span class="grade ${grade.replace(/ .*/,'').toLowerCase()}">${grade}</span></div>
     <div class="stiles">
-      ${tile('Days on target',n?`${onT}<small>/${n}</small>`:'–',n?'calories in range':'nothing logged yet',onT===n&&n?'good':'')}
       ${tile('Protein hit',n?`${pOK}<small>/${n}</small>`:'–',n?`avg ${avgP} g`:'',pOK===n&&n?'good':'')}
-      ${tile('Deficit',n?`${deficit>0?'−':'+'}${Math.abs(deficit).toLocaleString()}`:'–',n?`kcal · about ${(deficit/7700).toFixed(2)} kg`:'',deficit>0?'good':'')}
+      ${tile('Deficit',n?`${deficit>0?'−':'+'}${Math.abs(deficit).toLocaleString()}`:'–',n?`about ${(deficit/7700).toFixed(2)} kg`:'',deficit>0?'good':'')}
+      ${(()=>{ const pl=planFor(p); const lifts=pl.days.filter(d=>d.kind!=='rest'); const dn=lifts.filter(d=>(PS().wsess||{})[ymd(weekDate(d.day))]).length; return tile('Workouts',lifts.length?`${dn}<small>/${lifts.length}</small>`:'–',lifts.length?(dn>=lifts.length?'all done':(lifts.length-dn)+' to go'):'',dn>=lifts.length&&lifts.length?'good':''); })()}
       ${tile('Steps',steps?steps.toLocaleString():'–',logs.length?`avg ${Math.round(steps/Math.max(1,logs.length)).toLocaleString()} a day`:'')}
       ${tile('Sleep',avgS!==null?avgS.toFixed(1)+'<small> h</small>':'–',avgS!==null?(avgS>=7?'on target':'under 7 h'):'',avgS!==null&&avgS>=7?'good':'')}
       ${tile('Water',water?(water/1000).toFixed(1)+'<small> L</small>':'–',logs.length?'total this week':'')}
       ${tile('Weight',wchg!==null?`${wchg<=0?'':'+'}${wchg.toFixed(1)}<small> kg</small>`:'–',wchg!==null?'vs last weigh-in before this week':'weigh in to compare',wchg!==null&&wchg<0?'good':'')}
     </div><div class="rvtip">${tips.join(' ')}</div></div>`;
 }
+// v19.6: calories by day, against the target line
+function renderWeekChart(){ const el=document.getElementById('wkChart'); if(!el) return; const ps=PS(), p=P(); const todayIdx=(new Date().getDay()+6)%7; const tk=p.target.k;
+  const rows=DAYS.map((n,i)=>{ const items=[]; (ps.days[dayKeyFor(i)]||[]).forEach(m=>items.push(...m.items)); const k=items.length?tot(items).k:0; const cls=!items.length?'none':(k<p.floor||k>tk+300)?'bad':(k<tk-150||k>tk)?'mid':'ok'; return {n,i,k,cls}; });
+  const max=Math.max(tk*1.2,...rows.map(r=>r.k)); const logged=rows.filter(r=>r.k>0); const onT=logged.filter(r=>r.cls==='ok').length;
+  el.innerHTML=`<div class="wkch"><b>Calories by day</b>${logged.length?`<span>${onT} of ${logged.length} on target</span>`:''}</div><div class="wkbars"><i class="wkline" aria-hidden="true"></i><em class="wklab">${Number(tk).toLocaleString('en-CA')} target</em>${rows.map(r=>`<button type="button" class="wkb ${r.cls}${S.week===0&&r.i===todayIdx?' today':''}" data-i="${r.i}" aria-label="${FULL[r.i]}: ${r.k?r.k+' kcal':'not logged'}"><span class="wkcol"><i></i></span><small>${r.n[0]}</small></button>`).join('')}</div>`;
+  const H=96; el.querySelector('.wkline').style.top=Math.round(H-(tk/max)*H)+'px'; el.querySelector('.wklab').style.top=Math.max(0,Math.round(H-(tk/max)*H)-16)+'px';
+  el.querySelectorAll('.wkb').forEach(b=>{ const r=rows[+b.dataset.i]; b.querySelector('.wkcol i').style.height=(r.k?Math.max(6,Math.round(r.k/max*H)):4)+'px'; b.onclick=()=>{ S.day=r.i; S.view='plan'; render(); }; }); }
 function renderWeek(){
   renderScore();
   document.getElementById('wkTitle').textContent=P().name+(S.week===0?' · this week':S.week<0?' · '+Math.abs(S.week)+' week'+(S.week<-1?'s':'')+' ago':' · next week');
@@ -2396,6 +2406,7 @@ function renderWeek(){
     const p=P(); const kc = t.k<p.floor||t.k>p.target.k+300?'var(--red)':(t.k<p.target.k-150||t.k>p.target.k)?'var(--orange)':'var(--green)'; const pc = t.p<p.pMin?'var(--red)':t.p<p.target.p-10?'var(--orange)':'var(--green)';
     const isT=S.week===0&&i===todayIdx; const fut=S.week>0||(S.week===0&&i>todayIdx);
     tr.innerHTML=`<td><b>${DAYS[i]}${isT?' <span class="tdot" aria-label="today"></span>':''}</b></td><td><span class="pill ${isVeg(i)?'v':'n'}">${isVeg(i)?'Veg':'Non-veg'}</span></td>`+(logged?`<td class="wk" data-c="${kc}">${t.k}</td><td class="wk" data-c="${pc}">${t.p} g</td><td class="hide-m">${t.c} g</td><td class="hide-m">${t.f} g</td>`:`<td class="dimtd" colspan="4">${fut?'Not yet':'Not logged'}</td>`); b.appendChild(tr); tr.querySelectorAll('.wk').forEach(el=>{ el.style.color=el.dataset.c; el.style.fontWeight='700'; }); });
+  renderWeekChart();
   const tr=document.createElement('tr'); tr.innerHTML=`<td><b>Avg</b></td><td><span class="dimtd">${nd} day${nd===1?'':'s'}</span></td><td><b>${nd?Math.round(sk/nd):'–'}</b></td><td><b>${nd?Math.round(sp/nd)+' g':'–'}</b></td><td class="hide-m"></td><td class="hide-m"></td>`; b.appendChild(tr);
 }
 
@@ -2436,8 +2447,10 @@ function renderWeight(){
   b.querySelectorAll('button[data-d]').forEach(bt=>bt.onclick=()=>{ ps.weights=ps.weights.filter(x=>x.d!==bt.dataset.d); save(); render(); });
   renderWeightChart(ws);
   const st=document.getElementById('wtStats'); const start=P().kg;
-  if(ws.length){ const last=ws[ws.length-1].w; const first=ws[0].w; st.innerHTML=`<div class="kpi"><div class="k">Latest</div><div class="v">${last}</div><div class="t">${ws[ws.length-1].d}</div></div><div class="kpi"><div class="k">7-day avg</div><div class="v">${avg7(ws.length-1)}</div><div class="t">judge by this</div></div><div class="kpi"><div class="k">Change</div><div class="v">${(last-first)>0?'+':''}${(last-first).toFixed(1)}</div><div class="t">since ${ws[0].d}</div></div>`; }
-  else st.innerHTML=`<div class="kpi"><div class="k">Start</div><div class="v">${start}</div><div class="t">kg, Nov 2026</div></div><div class="kpi"><div class="k">Goal</div><div class="v">${P().goal}</div><div class="t">goal</div></div><div class="kpi"><div class="k">Pace</div><div class="v">0.5</div><div class="t">kg per week</div></div>`;
+  if(ws.length){ const last=ws[ws.length-1].w; const first=ws[0].w; const av=+avg7(ws.length-1); const goal=+P().goal||0; const chg=last-first; const span=first-goal; const prog=goal&&Math.abs(span)>=0.5?Math.min(1,Math.max(0,(first-av)/span)):null; const left=goal?Math.abs(av-goal):0;
+    st.className='wthero'; st.innerHTML=`<div class="wth1"><div><small>7-DAY AVERAGE</small><b>${av.toFixed(1)}<em> kg</em></b></div><div class="wthr">Latest ${last} kg<br><span>${chg>0?'+':chg<0?'−':''}${Math.abs(chg).toFixed(1)} kg since ${new Date(ws[0].d+'T12:00').toLocaleDateString(undefined,{day:'numeric',month:'short'})}</span></div></div>${prog!==null?`<div class="wtbar"><i></i></div><div class="wtends"><span>Start ${first}</span><span>Goal ${goal}${left>=0.1?` · ${left.toFixed(1)} kg to go`:' · reached'}</span></div>`:''}`;
+    const bi=st.querySelector('.wtbar i'); if(bi) bi.style.width=Math.round(prog*100)+'%'; }
+  else { st.className='kpis3'; st.innerHTML=`<div class="kpi"><div class="k">Start</div><div class="v">${start}</div><div class="t">kg at setup</div></div><div class="kpi"><div class="k">Goal</div><div class="v">${P().goal}</div><div class="t">goal</div></div><div class="kpi"><div class="k">Pace</div><div class="v">0.5</div><div class="t">kg per week</div></div>`; }
 }
 
 // ================= ACTIONS =================
