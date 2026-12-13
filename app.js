@@ -2629,7 +2629,7 @@ document.querySelectorAll('.nav button[data-view]').forEach(b=>b.onclick=()=>{S.
 // ---- Appearance: system / light / dark ----
 function applyTheme(t){ const h=document.documentElement; if(t==='light'||t==='dark') h.setAttribute('data-theme',t); else h.removeAttribute('data-theme');
   const dark = t==='dark' || (t!=='light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
-  const mc=document.getElementById('themeColor'); if(mc) mc.content = dark ? '#000000' : '#f2f2f7';
+  const mc=document.getElementById('themeColor'); if(mc) mc.content = dark ? '#000000' : '#f2f3f7';
   document.querySelectorAll('#themeSeg button').forEach(b=>b.classList.toggle('on',b.dataset.theme===t)); }
 (function(){ let t='system'; try{ t=localStorage.getItem('kl-theme')||'system'; }catch(e){} applyTheme(t);
   document.querySelectorAll('#themeSeg button').forEach(b=>b.onclick=()=>{ try{ localStorage.setItem('kl-theme',b.dataset.theme); }catch(e){} applyTheme(b.dataset.theme); });

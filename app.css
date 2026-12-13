@@ -1122,3 +1122,20 @@ html[data-theme=dark] .ioseg-ind{background:#3a3a3c;box-shadow:0 2px 8px rgba(0,
   .app{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
   #toast{bottom:calc(76px + env(safe-area-inset-bottom))}
 }
+
+/* v19.0 theme: yellow and black, Inter, own logo recoloured */
+@font-face{font-family:Inter;font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/inter-latin-wght-normal.woff2) format('woff2')}
+:root{--acc:#0C0F14;--acc3:#FFF1BF;--cta:#FFC928;--onCta:#0C0F14;--onAcc:#fff;--bg:#f2f3f7;--card2:#f2f3f7;--text:#0C0F14;--tint:rgba(255,201,40,.24);--selBg:#e6e8ee;--r:16px;--rl:24px;--font:Inter,-apple-system,BlinkMacSystemFont,system-ui,"Segoe UI",Roboto,sans-serif;}
+html[data-theme=dark]{--acc:#FFC928;--acc3:rgba(255,201,40,.16);--cta:#FFC928;--onCta:#0C0F14;--onAcc:#0C0F14;--bg:#000;--card2:#2c2c2e;--text:#f5f5f7;--tint:rgba(255,201,40,.18);--selBg:#3a3a3c;}
+@media (prefers-color-scheme:dark){html:not([data-theme=light]){--acc:#FFC928;--acc3:rgba(255,201,40,.16);--cta:#FFC928;--onCta:#0C0F14;--onAcc:#0C0F14;--bg:#000;--card2:#2c2c2e;--text:#f5f5f7;--tint:rgba(255,201,40,.18);--selBg:#3a3a3c;}}
+h1,h2,h3{letter-spacing:-.025em}
+.btn.pri,.btn.primary{background:var(--cta);color:var(--onCta);font-weight:700}
+.aufil button.on,.pre button.on,.sheet.ios .aufil button.on,.rtchips .chip.on,.rtpick.on .rtck,.daychips button.on,.acav,.restbar.on{color:var(--onAcc)}
+.restbar.on .btn{color:var(--onAcc);border-color:currentColor}
+.logo,.ld-logo,#boot .boot-logo{background:#FFC928;box-shadow:0 4px 14px rgba(255,201,40,.35)}
+.logo svg,.ld-logo svg,#boot .boot-logo svg{fill:#0C0F14}
+.sheet.ios .search:focus{box-shadow:0 0 0 1.5px var(--acc)}
+@media (max-width:899px){
+  .nav button.on{background:var(--cta);color:var(--onCta)}
+  .nav button.on span{font-weight:700}
+}
