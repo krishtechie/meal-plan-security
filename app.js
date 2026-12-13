@@ -1616,7 +1616,8 @@ function swapFor(name, equip){ if(!equip||equip==='gym') return name; const key=
 // v18.1: Gym / Home switch on the Workout tab. The profile sets the default; the switch is remembered per person on this device.
 // iOS-style segmented control: a track with a sliding white pill. ioseg(items,[{k,l,ic}], selected key, data attribute name, size)
 function ioseg(items,sel,attr,size){ return `<div class="ioseg${size?' '+size:''}" role="tablist"><span class="ioseg-ind" aria-hidden="true"></span>${items.map(it=>`<button type="button" role="tab" aria-selected="${it.k===sel}" class="${it.k===sel?'on':''}" data-${attr}="${it.k}">${it.ic?`<span class="ic">${it.ic}</span>`:''}<span>${it.l}</span></button>`).join('')}</div>`; }
-function iosegPlace(seg){ const on=seg.querySelector('button.on'); const ind=seg.querySelector('.ioseg-ind'); if(!on||!ind) return; ind.style.width=on.offsetWidth+'px'; ind.style.transform=`translateX(${on.offsetLeft-2}px)`; seg.classList.add('ready'); }
+function iosegPlace(seg){ const on=seg.querySelector('button.on'); const ind=seg.querySelector('.ioseg-ind'); if(!on||!ind) return; const fresh=!seg.classList.contains('ready'); if(fresh) ind.style.transition='none';   // a freshly drawn switch shows its thumb in place; only a tap slides it
+  ind.style.width=on.offsetWidth+'px'; ind.style.transform=`translateX(${on.offsetLeft-ind.offsetLeft}px)`; seg.classList.add('ready'); if(fresh){ void ind.offsetWidth; setTimeout(()=>{ ind.style.transition=''; },60); } }
 function iosegMove(btn){ const seg=btn.closest('.ioseg'); seg.querySelectorAll('button').forEach(b=>{ b.classList.toggle('on',b===btn); b.setAttribute('aria-selected',b===btn); }); iosegPlace(seg); }
 // ================= MY ROUTINE (v18.4) =================
 // A member's own gym routine: pasted as text or typed, saved on the server with routine_put, shown as the "My routine" plan.
@@ -1721,7 +1722,7 @@ function renderWorkout(){
   const P0=P(); const plan=planFor(P0); const todayIdx=(new Date().getDay()+6)%7; const mode=woMode(); const own=P0.wkType||'gym'; const ownLabel=own==='walk'?'Walking':own==='yoga'?'Yoga':own==='sport'?'Sport':own==='none'?'Starter':'';
   const mw=document.getElementById('woMode'); const modes=(hasRoutine(P0)?[['mine','My routine','']]:[]).concat(ownLabel?[['plan',ownLabel,'']]:[]).concat([['gym','Gym',''],['home','Home','']]);
   mw.innerHTML=`<div class="wocard"><div class="wocard-t">Where are you training?</div>${ioseg(modes.map(([k,l,ic])=>({k,l,ic})),mode,'m')}${mode==='home'?`<div class="wocard-t">What you have</div>`+ioseg([{k:'dumbbells',l:'Dumbbells'},{k:'kettlebell',l:'Kettlebell'},{k:'bands',l:'Bands'},{k:'body',l:'Body'}],woEquip(),'e','small'):''}</div>`;
-  mw.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{ iosegMove(b); setTimeout(()=>woSetMode(b.dataset.m),140); }); mw.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{ iosegMove(b); setTimeout(()=>woSetEquip(b.dataset.e),140); });
+  mw.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{ iosegMove(b); setTimeout(()=>woSetMode(b.dataset.m),270); }); mw.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{ iosegMove(b); setTimeout(()=>woSetEquip(b.dataset.e),270); });
   mw.querySelectorAll('.ioseg').forEach(iosegPlace); requestAnimationFrame(()=>mw.querySelectorAll('.ioseg').forEach(iosegPlace)); const today=ymd(new Date()); const viewingToday=S.week===0&&S.day===todayIdx;
   document.getElementById('woTitle').textContent=P0.name+' · '+plan.name;
   document.getElementById('woSub').textContent=plan.sub+' '+plan.level;
