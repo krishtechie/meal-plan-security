@@ -133,7 +133,7 @@ E-MAIL DELIVERY
 E-MAIL BRANDING
   Optional in config.php:
     define('BRAND_NAME', 'Meal Planner');
-    define('BRAND_COLOR', '#0a84ff');
+    define('BRAND_COLOR', '#FFC928');
     define('BRAND_LOGO', 'https://yourdomain.com/mealplanner/icon-192.png');
     define('MAIL_FROM', 'noreply@yourdomain.com');
     define('MAIL_REPLY', 'you@yourdomain.com');

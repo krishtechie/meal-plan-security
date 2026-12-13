@@ -13,20 +13,21 @@ function mailFrom(): string { $host = preg_replace('/^www\./', '', $_SERVER['HTT
 
 // Renders the branded shell around a short message with one button.
 function emailHtml(string $title, string $intro, string $btnText, string $btnUrl, string $outro = ''): string {
-  $name = htmlspecialchars(brand('BRAND_NAME', 'Meal Planner')); $color = brand('BRAND_COLOR', '#0a84ff'); $logo = brand('BRAND_LOGO', appUrl() . 'icon-192.png?v=2');   // version the address: mail clients cache images by URL
+  $name = htmlspecialchars(brand('BRAND_NAME', 'Meal Planner')); $color = brand('BRAND_COLOR', '#FFC928'); if (!preg_match('/^#[0-9a-fA-F]{6}$/', $color)) $color = '#FFC928'; $logo = brand('BRAND_LOGO', appUrl() . 'icon-192.png?v=3');
+  $lum = (0.299 * hexdec(substr($color, 1, 2)) + 0.587 * hexdec(substr($color, 3, 2)) + 0.114 * hexdec(substr($color, 5, 2))) / 255; $onColor = $lum > 0.6 ? '#0C0F14' : '#ffffff';   // dark text on a light button, white on a dark one   // version the address: mail clients cache images by URL
   $t = htmlspecialchars($title); $i = nl2br(htmlspecialchars($intro)); $b = htmlspecialchars($btnText); $u = htmlspecialchars($btnUrl); $o = nl2br(htmlspecialchars($outro));
   $host = htmlspecialchars(preg_replace('#^https?://#', '', rtrim(appUrl(), '/')));
   return <<<HTML
 <!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>$t</title></head>
-<body style="margin:0;padding:0;background:#f2f2f7;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#1c1c1e">
-<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f2f2f7"><tr><td align="center" style="padding:32px 16px">
+<body style="margin:0;padding:0;background:#f2f3f7;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#1c1c1e">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f2f3f7"><tr><td align="center" style="padding:32px 16px">
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:480px;background:#ffffff;border-radius:20px;overflow:hidden">
 <tr><td style="padding:28px 28px 8px"><table role="presentation" cellspacing="0" cellpadding="0"><tr>
 <td style="padding-right:12px"><img src="$logo" width="40" height="40" alt="" style="display:block;border-radius:10px"></td>
 <td style="font-size:17px;font-weight:700;color:#1c1c1e">$name</td></tr></table></td></tr>
 <tr><td style="padding:16px 28px 0;font-size:22px;font-weight:700;line-height:1.3">$t</td></tr>
 <tr><td style="padding:12px 28px 0;font-size:16px;line-height:1.55;color:#3a3a3c">$i</td></tr>
-<tr><td style="padding:24px 28px 8px"><a href="$u" style="display:inline-block;background:$color;color:#ffffff;text-decoration:none;font-size:16px;font-weight:600;padding:14px 22px;border-radius:14px">$b</a></td></tr>
+<tr><td style="padding:24px 28px 8px"><a href="$u" style="display:inline-block;background:$color;color:$onColor;text-decoration:none;font-size:16px;font-weight:700;padding:14px 26px;border-radius:26px">$b</a></td></tr>
 <tr><td style="padding:20px 28px 28px;font-size:14px;line-height:1.55;color:#6e6e73">$o</td></tr>
 </table>
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:480px"><tr><td style="padding:18px 8px 0;font-size:12px;line-height:1.5;color:#8e8e93;text-align:center">Sent by $name · $host<br>You received this because an account on $name uses this e-mail address. If that was not you, you can ignore this message.</td></tr></table>

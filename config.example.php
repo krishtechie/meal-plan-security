@@ -6,7 +6,7 @@ define('SIGNUP_CLOSED', true);                           // true: sign-up only w
 define('ADMIN_EMAILS', ['you@example.com']);              // accounts that can hand out sign-up invites (Settings → App admin)
 // Optional e-mail branding and delivery
 // define('BRAND_NAME', 'Meal Planner');
-// define('BRAND_COLOR', '#0a84ff');
+// define('BRAND_COLOR', '#FFC928');
 // define('BRAND_LOGO', 'https://meal.example.com/icon-192.png');
 // define('MAIL_FROM', 'noreply@meal.example.com');
 // define('MAIL_REPLY', 'you@example.com');

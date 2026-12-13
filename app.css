@@ -1193,3 +1193,7 @@ h1,h2,h3{letter-spacing:-.025em}
 .keepbtn{display:block;margin:12px auto 0}
 html[data-theme=dark] .obhero,html[data-theme=dark] .obplan{background:#1c1c1e}
 @media (prefers-color-scheme:dark){html:not([data-theme=light]) .obhero,html:not([data-theme=light]) .obplan{background:#1c1c1e}}
+
+/* v19.1.1: no blue left behind (a tapped button keeps its hover colour on phones) */
+.btn.pri:hover,.btn.primary:hover{background:#F2BC14;color:var(--onCta)}
+.sheet.ios .search:focus{box-shadow:0 0 0 1.5px rgba(255,201,40,.7)}
