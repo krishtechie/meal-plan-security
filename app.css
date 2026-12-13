@@ -1297,3 +1297,7 @@ html[data-theme=dark] .wthero,html[data-theme=dark] .wo.sess .sesshd{background:
   html[data-theme=dark] #vWorkout .wocard{background:#17191f}
 }
 @media (max-width:899px) and (prefers-color-scheme:dark){ html:not([data-theme=light]) #vWorkout .wocard{background:#17191f} }
+/* v19.7 built-in coach */
+.lnext{display:block;margin-top:6px;color:var(--text)}
+.lfill{border:0;background:var(--cta);color:var(--onCta);font:inherit;font-size:12.5px;font-weight:700;border-radius:12px;min-height:28px;padding:4px 12px;margin-left:4px;cursor:pointer}
+.twlast{color:#fff !important;background:#1B1F27;border-radius:12px;padding:8px 12px}
