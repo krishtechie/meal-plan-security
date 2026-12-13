@@ -1097,7 +1097,22 @@ const BASE_MEALS=[
       {name:'Gym', time:'5:00 to 6:00 pm', nv:['g_gym'], v:['g_gym']},
       {name:'Dinner (post-gym)', time:'7:00 pm', nv:['c_rice100','p_chkmush'], v:['c_rice100',['p_tofuveg',1.5]]},
     ];
-function defaultPerson(){ return { name:'Guest', sex:'x', goal:75, steps:8000, target:{k:1900,p:150}, floor:1700, fatMax:75, carbMax:230, maint:2500, pMin:130, restCut:100, eggsVegDefault:false, kg:80, meals:BASE_MEALS.map(m=>Object.assign({},m)), notes:null, role:'member', id:'guest' }; }
+// v19.2: every day has three meals. Any other slot (on waking, mid-morning, pre-gym, gym, custom ones) folds into the nearest of the three:
+// before noon into Breakfast, noon to 4 pm into Lunch, 4 pm onward into Dinner. Logged items are kept, only their heading changes.
+const THREE=['Breakfast','Lunch','Dinner'];
+function slotHour(m){ const t=String((m&&m.time)||''); const x=t.match(/(\d{1,2})/); if(!x) return null; const ap=(t.match(/am|pm/i)||[''])[0].toLowerCase(); let h=+x[1]%12; if(ap==='pm') h+=12; return h; }
+function slotOf(m){ const n=String((m&&m.name)||'').toLowerCase(); if(/breakfast/.test(n)) return 0; if(/lunch/.test(n)) return 1; if(/dinner|supper/.test(n)) return 2;
+  const h=slotHour(m); if(h!==null) return h<12?0:h<16?1:2; return /wak|morning/.test(n)?0:/afternoon|noon/.test(n)?1:2; }
+function threeSlots(meals){ const src=Array.isArray(meals)?meals:[]; const rx=[/breakfast/i,/lunch/i,/dinner|supper/i], tm=['8:00 am','1:00 pm','7:00 pm'];
+  return THREE.map((name,i)=>{ const m=src.find(x=>rx[i].test(x.name))||BASE_MEALS.find(x=>rx[i].test(x.name)); return {name, time:(m&&m.time)||tm[i], nv:(m&&m.nv)||[], v:(m&&m.v)||[], vNoEgg:(m&&m.vNoEgg&&m.vNoEgg.length)?m.vNoEgg:undefined}; }); }
+function isThree(plan){ return Array.isArray(plan)&&plan.length===3&&plan.every((m,i)=>m&&m.name===THREE[i]); }
+function toThree(plan,meals){ const out=THREE.map((name,i)=>({name, time:(meals&&meals[i]&&meals[i].time)||['8:00 am','1:00 pm','7:00 pm'][i], items:[]})); (plan||[]).forEach(m=>{ if(m&&Array.isArray(m.items)&&m.items.length) out[slotOf(m)].items.push(...m.items); }); return out; }
+const THREED=new WeakSet();
+function threeDays(ps,who){ if(!ps||!ps.days||THREED.has(ps.days)) return; THREED.add(ps.days); let ch=false; const meals=(PEOPLE[who]||P()).meals;
+  Object.keys(ps.days).forEach(k=>{ if(Array.isArray(ps.days[k])&&!isThree(ps.days[k])){ ps.days[k]=toThree(ps.days[k],meals); ch=true; } });
+  (ps.templates||[]).forEach(t=>{ if(t&&typeof t.meal==='string'&&!THREE.some(x=>x.toLowerCase()===t.meal.toLowerCase())){ t.meal=THREE[slotOf({name:t.meal})].toLowerCase(); ch=true; } });
+  if(ch&&!DEMOMODE&&canWriteWho(who)){ saveLocal(); schedulePush(who,1500); } }
+function defaultPerson(){ return { name:'Guest', sex:'x', goal:75, steps:8000, target:{k:1900,p:150}, floor:1700, fatMax:75, carbMax:230, maint:2500, pMin:130, restCut:100, eggsVegDefault:false, kg:80, meals:threeSlots(BASE_MEALS).map(m=>Object.assign({},m)), notes:null, role:'member', id:'guest' }; }
 const PEOPLE = { guest: defaultPerson() };
 // v16.1: targets from body stats. Mifflin-St Jeor for resting energy, an activity factor for maintenance, a deficit or surplus from the
 // chosen pace (7700 kcal per kg), protein by body weight, fat at 25 percent of calories, carbs from what is left. All editable afterwards.
@@ -1129,6 +1144,7 @@ function buildPerson(pr){ const P=defaultPerson(); P.id=String(pr.id); P.role=pr
   ['activity','goalType','diet','why','wkType','wkTime','level','equip'].forEach(f=>{ if(pr[f]) P[f]=pr[f]; }); ['mealsPerDay','wkDays'].forEach(f=>{ if(pr[f]!=null) P[f]=+pr[f]; }); P.cuisines=Array.isArray(pr.cuisines)&&pr.cuisines.length?pr.cuisines.slice():['in','ca']; P.avoid=Array.isArray(pr.avoid)?pr.avoid.slice():[]; P.rules=Array.isArray(pr.rules)?pr.rules.slice():[]; P.fastDays=Array.isArray(pr.fastDays)?pr.fastDays.slice():[];
   if(!(Array.isArray(pr.meals)&&pr.meals.length)) P.meals=shapeSlots(P); if(pr.kcal) P.target.k=+pr.kcal; if(pr.protein) P.target.p=+pr.protein; if(Array.isArray(pr.vegDays)) P.vegDays=pr.vegDays.slice();
   if(Array.isArray(pr.meals)&&pr.meals.length) P.meals=pr.meals.map(m=>({name:m.name,time:m.time,nv:m.nv||[],v:m.v||[],vNoEgg:(m.vNoEgg&&m.vNoEgg.length)?m.vNoEgg:undefined}));
+  P.meals=threeSlots(P.meals);
   P.kit=Array.isArray(pr.kit)?pr.kit.slice():[]; P.routine=(pr.routine&&Array.isArray(pr.routine.days)&&pr.routine.days.length)?pr.routine:null; P.notesTitle=pr.notesTitle||''; P.notesList=Array.isArray(pr.notes)?pr.notes.slice():[]; P.notes=P.notesList.length?`<h3>${esc(pr.notesTitle||pr.name)}</h3><ul>${P.notesList.map(n=>'<li>'+esc(n)+'</li>').join('')}</ul>`:null; return P; }
 function memberIds(){ return Object.keys(PEOPLE).filter(k=>k!=='guest'); }
 function setMembers(list){ memberIds().forEach(k=>delete PEOPLE[k]); (list||[]).forEach(pr=>{ PEOPLE[String(pr.id)]=buildPerson(pr); }); if(memberIds().length&&(S.who==='guest'||!PEOPLE[S.who])) S.who=(CLOUD.me&&PEOPLE[String(CLOUD.me.id)])?String(CLOUD.me.id):memberIds()[0]; if(!DEMOMODE){ try{ localStorage.setItem('kl-members',JSON.stringify(list||[])); }catch(e){} } renderNames(); }
@@ -2009,7 +2025,7 @@ function saveLocal(){ if(DEMOMODE) return; try{ localStorage.setItem('kl-meal-v2
 function save(){ if(DEMOMODE){ CLOUD.pendingToast=false; render(); return; } if(!canWriteWho(S.who)){ toast('View only: '+P().name+'\'s log'); CLOUD.dirty[S.who]=false; return; } saveLocal(); CLOUD.pendingToast=true; schedulePush(S.who); if(!CLOUD.on||!CLOUD.key) toast('Saved on this phone only'); }
 try{ if(navigator.storage&&navigator.storage.persist) navigator.storage.persist().catch(()=>{}); }catch(e){}
 function P(){ return PEOPLE[S.who]||PEOPLE[memberIds()[0]]||PEOPLE.guest; }
-function PS(){ if(!S.people[S.who]) S.people[S.who]={eggsVeg:P().eggsVegDefault, allVeg:false, days:{}, weights:[]}; const ps=S.people[S.who]; if(!ps.vegDays) ps.vegDays=(P().vegDays||[]).slice(); if(!ps.m2){ ps.eggsVeg=false; ps.m2=1; } fixMaps(ps); if(!ps.days) ps.days={}; if(!Array.isArray(ps.weights)) ps.weights=[]; if(!ps.log) ps.log={}; if(!ps.m7) mergeDays(ps); if(!TIDIED.has(S.who)){ TIDIED.add(S.who); tidy(ps); } if(!ps.customs) ps.customs=[]; if(!ps.templates) ps.templates=[]; ps.customs.forEach(c=>{ if(!F[c.id]) F[c.id]=c; }); return ps; }
+function PS(){ if(!S.people[S.who]) S.people[S.who]={eggsVeg:P().eggsVegDefault, allVeg:false, days:{}, weights:[]}; const ps=S.people[S.who]; if(!ps.vegDays) ps.vegDays=(P().vegDays||[]).slice(); if(!ps.m2){ ps.eggsVeg=false; ps.m2=1; } fixMaps(ps); threeDays(ps,S.who); if(!ps.days) ps.days={}; if(!Array.isArray(ps.weights)) ps.weights=[]; if(!ps.log) ps.log={}; if(!ps.m7) mergeDays(ps); if(!TIDIED.has(S.who)){ TIDIED.add(S.who); tidy(ps); } if(!ps.customs) ps.customs=[]; if(!ps.templates) ps.templates=[]; ps.customs.forEach(c=>{ if(!F[c.id]) F[c.id]=c; }); return ps; }
 function loadAllCustoms(){ Object.values(S.people).forEach(ps=>(ps.customs||[]).forEach(c=>{ if(!F[c.id]) F[c.id]=c; })); }
 function isVeg(d=S.day){ const ps=PS(); return ps.allVeg || (!ps.allNonVeg && ps.vegDays.includes(d)); }
 function toggleVegDay(d){ const ps=PS(); if(ps.allVeg){ ps.allVeg=false; ps.vegDays=Array.isArray(ps.vegPrev)?ps.vegPrev.slice():[]; delete ps.vegPrev; } if(ps.allNonVeg){ ps.allNonVeg=false; ps.vegDays=[]; } const i=ps.vegDays.indexOf(d); if(i>=0) ps.vegDays.splice(i,1); else ps.vegDays.push(d); save(); render(); }
@@ -2037,9 +2053,9 @@ const TIDIED=new Set();
 function tidy(ps){ const today=ymd(new Date()); Object.keys(ps.days).forEach(k=>{ const date=k.slice(0,10); if(date>today && (ps.days[k]||[]).every(m=>!m.items||!m.items.length)) delete ps.days[k]; }); }
 function dayPlan(d=S.day){ const ps=PS(); const key=dayKeyFor(d); if(!ps.days[key]) ps.days[key]=fresh(d); const plan=ps.days[key];
   // every day carries the person's full meal list, in order; logged meals keep their items
-  const names=P().meals.map(m=>m.name); if(plan.length!==names.length||plan.some((m,i)=>m.name!==names[i])){ const byName={}; plan.forEach(m=>{ byName[m.name]=byName[m.name]?{...m,items:byName[m.name].items.concat(m.items)}:m; }); const fixed=P().meals.map(m=>byName[m.name]?{name:m.name,time:m.time,items:byName[m.name].items}:{name:m.name,time:m.time,items:[]}); Object.keys(byName).forEach(n=>{ if(!names.includes(n)&&byName[n].items.length){ const tgt=fixed.find(x=>/dinner/i.test(x.name))||fixed[fixed.length-1]; tgt.items.push(...byName[n].items); } }); ps.days[key]=fixed; return fixed; }
+  if(!isThree(plan)){ const fixed=toThree(plan,P().meals); ps.days[key]=fixed; return fixed; }
   return plan; }
-const MEAL_SHARE=[['breakfast',.18],['mid-morning',.12],['lunch',.28],['pre-gym',.15],['dinner',.27]];
+const MEAL_SHARE=[['breakfast',.28],['lunch',.37],['dinner',.35]];
 function mealShare(name){ const n=name.toLowerCase(); const f=MEAL_SHARE.find(x=>n.includes(x[0])); return f?f[1]:0; }
 function tot(items){ const t={k:0,p:0,c:0,f:0}; items.forEach(x=>{ const it=F[x.id]; if(!it) return; t.k+=it.k*x.q; t.p+=it.p*x.q; t.c+=it.c*x.q; t.f+=it.f*x.q; }); for(const k in t) t[k]=Math.round(t[k]); return t; }
 function tagHtml(t){ return t==='v'?'<em>veg</em>':t==='e'?'<em class="e">egg</em>':t==='n'?'<em class="n">non-veg</em>':t==='t'?'<em data-s="s14">treat</em>':t==='tn'?'<em class="n">treat, non-veg</em>':'<em class="e">treat, egg</em>'; }
@@ -2866,7 +2882,7 @@ function onbRender(){ const d=ONB.d, id=onbId(), list=onbScreens(d), b=document.
   if(id==='food') h=ask('How do you eat at home? Pick every type that applies.','Suggestions and the food list follow this.')+many('food',[['nonveg','Non-veg','Chicken and meat dishes'],['eggs','Eggs','Egg dishes'],['veg','Vegetarian','No meat, fish or eggs'],['vegan','Vegan','No dairy or eggs either'],['seafood','Seafood','Fish and shellfish']],true)+(d.food.includes('seafood')&&!d.food.includes('nonveg')?'<div class="obnote">Fish-only menus are not built yet, so chicken dishes can still show up in suggestions.</div>':'');
   if(id==='vegdays') h=ask('Any vegetarian days? Tap the days you keep meat-free.','Skip this if there are none.')+said(d.vegDays.length?d.vegDays.slice().sort().map(i=>DN[i]).join(', '):'')+`<div class="daychips obdays">${DN.map((n,i)=>`<button type="button" data-day="${i}" class="${d.vegDays.includes(i)?'on':''}" aria-pressed="${d.vegDays.includes(i)}">${n}</button>`).join('')}</div>`;
   if(id==='avoid') h=ask('Anything I should never show you, or rules you follow?','Skip this if there are none.')+`<div class="obnote left">Never show me</div>${chips('avoid',[['beef','Beef'],['pork','Pork'],['dairy','Dairy'],['nuts','Nuts'],['gluten','Gluten'],['soy','Soy']])}<div class="obnote left">Rules I follow</div>${chips('rules',[['halal','Halal'],['jain','Jain'],['lowcarb','Low carb'],['diabetic','Diabetic-friendly']])}`;
-  if(id==='rhythm') h=ask('How many meals a day suit you?')+one('mealsPerDay',[[3,'3 meals','Breakfast, lunch, dinner'],[4,'4 meals','Plus one snack'],[5,'5 meals','Two snacks'],[6,'6 meals','Small and often']])+`<div class="obnote left">Fasting days, if any</div><div class="daychips obdays">${DN.map((n,i)=>`<button type="button" data-fast="${i}" class="${d.fastDays.includes(i)?'on':''}" aria-pressed="${d.fastDays.includes(i)}">${n}</button>`).join('')}</div>`;
+  if(id==='rhythm') h=ask('Your day has three meals: breakfast, lunch and dinner.','Any fasting days? Tap them. Skip this if there are none.')+said(d.fastDays.length?d.fastDays.slice().sort().map(i=>DN[i]).join(', '):'')+`<div class="daychips obdays">${DN.map((n,i)=>`<button type="button" data-fast="${i}" class="${d.fastDays.includes(i)?'on':''}" aria-pressed="${d.fastDays.includes(i)}">${n}</button>`).join('')}</div>`;
   if(id==='cuisines'){ cta='Build my plan'; h=ask('Last one. What do you cook and eat? Pick any.','The first one you pick leads the suggestions.')+many('cuisines',[['in','Indian','South and North Indian home food'],['ca','Canadian and American','Home cooking, grocery and chain items'],['med','Mediterranean','Food list growing; menus soon'],['ea','East Asian','Food list growing; menus soon'],['mx','Mexican','Food list growing; menus soon']],true); }
   if(last&&!ONB.built){ // a short build screen, then the targets
     document.getElementById('onbNext').hidden=true; document.getElementById('onbBack').hidden=true; document.getElementById('onbTitle').textContent='';
@@ -2915,7 +2931,6 @@ document.getElementById('onbNext').onclick=async()=>{ onbRead(); if(!onbValid())
   if(d.rules.includes('vegan')){ d.diet='veg'; ['dairy','eggs'].forEach(x=>{ if(!d.avoid.includes(x)) d.avoid.push(x); }); }
   const homeKit=d.wkType==='home'||d.wkType==='sport';
   const prof={name:d.name, sex:d.sex, age:d.age, height:d.height, kg:d.kg, goal:d.goal, goalType:d.goalType, pace:d.goalType==='maintain'?0:d.pace, activity:d.activity, diet:d.diet, vegDays:d.diet==='veg'?[]:d.vegDays.slice().sort(), avoid:d.avoid, cuisines:d.cuisines, rules:d.rules, fastDays:d.fastDays.slice().sort(), why:d.why||'habit', wkType:d.wkType, wkDays:d.wkType==='none'?0:d.wkDays, wkTime:d.wkTime, level:d.level, equip:homeKit?onbEquipOf(d.kit):d.equip, kit:d.kit, onboarded:1, kcal:t.kcal, protein:t.protein, floor:Math.max(d.sex==='f'?1200:1500,t.kcal-200), maint:t.maint, pMin:Math.round(t.protein*0.8/5)*5, carbMax:t.carbMax, fatMax:t.fatMax, steps:t.steps, restCut:t.restCut};
-  if(d.mealsPerDay>=3) prof.mealsPerDay=d.mealsPerDay;
   if(d.keepMaint){ const cur=PEOPLE[ONB.who]; prof.floor=cur.floor; prof.pMin=cur.pMin; prof.restCut=cur.restCut; }
   if(d.notesTitle) prof.notesTitle=d.notesTitle; if(d.notes.length) prof.notes=d.notes;
   const cur=PEOPLE[ONB.who]; if(cur&&cur.meals&&cur.mealsCustom) prof.meals=cur.meals;
