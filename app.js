@@ -5,14 +5,14 @@ const CATS = {
 };
 const RAW = {
 bf:[
-['b_smapple','Smoothie: apple, banana, 1 tbsp nut butter, 200 ml 3% milk','1 glass (400 ml)',330,12,46,12,'v'],
-['b_smberry','Smoothie: banana, berries, 1 tbsp peanut butter, 200 ml 3% milk','1 glass (400 ml)',320,12,42,12,'v'],
+['b_smapple','Smoothie: apple, banana, 1 tbsp nut butter, 200 ml 3% milk','400 ml',330,12,46,12,'v'],
+['b_smberry','Smoothie: banana, berries, 1 tbsp peanut butter, 200 ml 3% milk','400 ml',320,12,42,12,'v'],
 ['b_idli2','Idli with sambar','2 idli + 150 g sambar',220,8,40,2,'v'],
 ['b_idli3','Idli with chutney','3 idli',260,7,48,4,'v'],
 ['b_dosa1','Plain dosa with chutney (1 tsp oil)','1 dosa',200,5,30,7,'v'],
 ['b_dosa2','Plain dosa with chutney','2 dosa',400,10,60,14,'v'],
-['b_mdosa','Masala dosa','1',320,7,50,10,'v'],
-['b_pesarattu','Pesarattu with ginger chutney','2 small',260,12,36,7,'v'],
+['b_mdosa','Masala dosa','1 dosa',320,7,50,10,'v'],
+['b_pesarattu','Pesarattu with ginger chutney','2 pesarattu',260,12,36,7,'v'],
 ['b_upma','Rava upma with veg','40 g rava dry',180,4,32,4,'v'],
 ['b_mupma','Millet upma (foxtail rava)','40 g dry',150,4,30,2,'v'],
 ['b_poha','Poha with peanuts','40 g dry',200,5,32,6,'v'],
@@ -25,13 +25,13 @@ bf:[
 ['b_ovn','Overnight oats with Greek yogurt and berries','40 g + 100 g + 50 g',330,20,48,5,'v'],
 ['b_granola','Granola with 3% milk','50 g + 200 ml',350,12,50,13,'v'],
 ['b_granolasmall','Granola with 3% milk, small','30 g + 150 ml',215,7,30,8,'v'],
-['b_granolanuts','Granola 30 g + nuts 15 g + 3% milk 200 ml','',320,13,35,16,'v'],
-['b_granolaberries','Granola 40 g + frozen berries 100 g + 3% milk 200 ml','',350,12,50,11,'v'],
-['b_nutsberriesyog','Greek yogurt 170 g + nuts 20 g + berries 50 g','',255,21,13,10,'v'],
+['b_granolanuts','Granola 30 g + nuts 15 g + 3% milk 200 ml','1 serving',320,13,35,16,'v'],
+['b_granolaberries','Granola 40 g + frozen berries 100 g + 3% milk 200 ml','1 serving',350,12,50,11,'v'],
+['b_nutsberriesyog','Greek yogurt 170 g + nuts 20 g + berries 50 g','1 serving',255,21,13,10,'v'],
 ['b_granolagy','Granola with Greek yogurt and berries','40 g + 170 g + 50 g',330,24,42,8,'v'],
 ['b_eggs32','Free-range eggs, boiled: 3 whole + 2 whites','3 whole eggs + 2 whites (about 200 g)',250,26,2,15,'e'],
 ['b_eggs22','Free-range eggs, boiled: 2 whole + 2 whites','2 whole eggs + 2 whites (about 150 g)',210,19,1,10,'e'],
-['b_eggs2','Free-range eggs, boiled: 2 whole','2 whole eggs (about 100 g)',140,12,1,10,'e'],
+['b_eggs2','Free-range eggs, boiled: 2 whole','2 eggs (100 g)',140,12,1,10,'e'],
 ['b_omelette','Free-range veg omelette: 2 whole + 3 whites','2 whole eggs + 3 whites, 100 g veg',220,24,4,11,'e'],
 ['b_whites','Egg whites 5 + 1 whole, scrambled','5 whites + 1 whole egg',160,24,1,5,'e'],
 ['b_bhurji','Egg bhurji: 2 whole + 2 whites','2 whole eggs + 2 whites',200,19,3,11,'e'],
@@ -41,7 +41,7 @@ bf:[
 ['b_toastavo','Avocado toast','2 slices + half avocado',280,9,32,14,'v'],
 ['b_toast','Whole wheat toast, plain','2 slices',160,8,28,2,'v'],
 ['b_toastcheese','Whole wheat toast with cheese slice','2 slices + 20 g',240,13,28,9,'v'],
-['b_ppancake','Protein pancakes (oats, 1 egg, 3 whites, half banana)','3 small',350,28,42,7,'e'],
+['b_ppancake','Protein pancakes (oats, 1 egg, 3 whites, half banana)','3 pancakes',350,28,42,7,'e'],
 ['b_pancake','Regular pancakes with maple syrup','2 medium + 1 tbsp',380,8,60,10,'t'],
 ['b_puri','Puri with aloo kurma','2 puri + 100 g',420,7,50,20,'t'],
 ['b_rotibhurji','Roti with egg bhurji (2 whole + 2 whites)','2 roti',400,27,44,12,'e'],
@@ -63,7 +63,7 @@ bf:[
 ['b_upmacurd','Upma + curd','40 g rava + 150 g curd',270,10,39,7,'v'],
 ['b_breadmaple','Whole wheat bread with maple syrup','2 slices + 1 tbsp',215,8,44,2,'t'],
 ['b_breadmapleeggs','Bread with maple syrup + 2 free-range eggs','2 slices + 1 tbsp + 2 eggs',355,20,45,12,'te'],
-['b_bananagy','Banana + Greek yogurt 170 g + nuts 15 g','',300,20,37,10,'v'],
+['b_bananagy','Banana + Greek yogurt 170 g + nuts 15 g','1 serving',300,20,37,10,'v'],
 ['b_fruitbowl','Fruit bowl: banana, apple, papaya + nuts 15 g','300 g fruit + 15 g nuts',330,5,65,8,'v'],
 ['b_fruitwhey','Fruit bowl 200 g + whey shake','200 g fruit + 30 g whey',240,26,35,2,'v'],
 ['b_oatsmilkchia','Oats in 3% milk with chia and frozen berries','40 g + 200 ml + 10 g chia + 50 g berries',345,15,46,12,'v'],
@@ -80,18 +80,18 @@ bf:[
 ['b_wheyoatsbanana','Oats + whey + half banana shake (2 min, blender)','40 g + 30 g',330,30,48,4,'v'],
 ],
 carb:[
-['t_sambarrice_h','Sambar rice, home style: ghee, mixed veg, potato, cashews','1 bowl (350 g)',460,13,66,15,'v'],
+['t_sambarrice_h','Sambar rice, home style: ghee, mixed veg, potato, cashews','350 g',460,13,66,15,'v'],
 ['c_rice150','Rice, cooked (sona masoori / basmati)','150 g',195,4,43,0,'v'],
 ['c_rice100','Rice, cooked, small','100 g',130,3,29,0,'v'],
 ['c_brown','Brown rice, cooked','150 g',165,4,35,1,'v'],
 ['c_handpound','Hand-pounded rice (dampudu biyyam), cooked','150 g',190,4,40,1,'v'],
-['c_uggani','Uggani (puffed rice upma)','1 bowl (150 g)',220,5,38,6,'v'],
+['c_uggani','Uggani (puffed rice upma)','150 g',220,5,38,6,'v'],
 ['c_sweetpotair','Sweet potato cubes, air fryer, 1 tsp oil','150 g',180,2,34,4,'v'],
-['c_roti2','Roti / phulka, no ghee','2',140,5,28,1,'v'],
-['c_roti1','Roti / phulka, no ghee','1',70,3,14,0,'v'],
-['c_rotighee','Roti with 1 tsp ghee each','2',220,5,28,9,'v'],
-['c_mroti2','Millet roti (jowar / ragi)','2',170,5,34,1,'v'],
-['c_mroti1','Millet roti (jowar / ragi)','1',85,3,17,0,'v'],
+['c_roti2','Roti / phulka, no ghee','2 roti',140,5,28,1,'v'],
+['c_roti1','Roti / phulka, no ghee','1 roti',70,3,14,0,'v'],
+['c_rotighee','Roti with 1 tsp ghee each','2 roti',220,5,28,9,'v'],
+['c_mroti2','Millet roti (jowar / ragi)','2 roti',170,5,34,1,'v'],
+['c_mroti1','Millet roti (jowar / ragi)','1 roti',85,3,17,0,'v'],
 ['c_millet150','Foxtail or little millet (korralu / samalu), cooked','150 g',170,5,34,1,'v'],
 ['c_millet100','Foxtail or little millet, cooked, small','100 g',115,3,23,1,'v'],
 ['c_quinoa150','Quinoa, cooked','150 g',180,6,32,3,'v'],
@@ -101,14 +101,14 @@ carb:[
 ['c_potato','Potato, boiled','150 g',130,3,30,0,'v'],
 ['c_sweetpot','Sweet potato, boiled','150 g',130,2,30,0,'v'],
 ['c_bread','Whole wheat bread','2 slices',160,8,28,2,'v'],
-['c_puri2','Puri','2',300,5,32,17,'t'],
+['c_puri2','Puri','2 puri',300,5,32,17,'t'],
 ['c_pulihora','Pulihora (tamarind rice)','150 g',280,5,45,9,'v'],
 ['c_noodles','Noodles with veg, 1 tsp oil','150 g cooked',280,8,45,8,'v'],
 ['c_orgpasta','Organic pasta, cooked, plain','150 g',200,7,40,1,'v'],
 ['c_upma','Upma, dry rava weight','40 g',180,4,32,4,'v'],
 ['c_poha','Poha, dry weight','40 g',200,5,32,6,'v'],
-['c_idli2','Idli','2',120,4,24,0,'v'],
-['c_dosa1','Plain dosa','1',200,5,30,7,'v'],
+['c_idli2','Idli','2 idli',120,4,24,0,'v'],
+['c_dosa1','Plain dosa','1 dosa',200,5,30,7,'v'],
 ['c_none','No carb this meal (extra veg instead)','0 g, add 100 g more veg',0,0,0,0,'v'],
 ],
 prot:[
@@ -148,7 +148,7 @@ prot:[
 ['p_mushpan','Mushroom and paneer curry','150 g + 50 g',230,13,8,16,'v'],
 ['p_basa','Basa fillet, baked or pan, 1 tsp oil (frozen, cheap)','150 g',180,30,0,6,'n'],
 ['p_chklegs','Chicken drumsticks or legs, skinless, curry','150 g',260,36,0,12,'n'],
-['p_sardines','Canned sardines','1 can (106 g)',190,22,0,11,'n'],
+['p_sardines','Canned sardines','106 g',190,22,0,11,'n'],
 ['p_whites','Egg whites from carton, scrambled','200 ml (6 whites)',100,22,2,0,'e'],
 ['p_skyr','Skyr, plain','170 g',110,19,7,0,'v'],
 ['p_milk300','3% organic milk','300 ml',170,10,15,9,'v'],
@@ -161,10 +161,10 @@ prot:[
 ['p_edamame','Edamame, steamed (frozen bag, 5 min)','150 g',190,17,14,8,'v'],
 ['p_tofuscramble','Tofu scramble with onion, tomato, turmeric (5 min)','150 g',200,20,6,12,'v'],
 ['p_chanachaat','Chana chaat from canned chickpeas, onion, lemon (5 min)','150 g',200,10,30,4,'v'],
-['p_kalechana','Sweet Kale mix + 150 g chickpeas + lemon (bowl)','100 g kale mix + 150 g chickpeas',250,12,40,5,'v'],
-['p_kalepaneer','Sweet Kale mix + 80 g grilled paneer (bowl)','100 g kale mix + 80 g paneer',310,17,14,20,'v'],
-['p_kaleegg','Sweet Kale mix + 2 free-range eggs (bowl)','100 g kale mix + 2 eggs',200,15,10,11,'e'],
-['p_kaletofu','Sweet Kale mix + 150 g pan tofu (bowl)','100 g kale mix + 150 g tofu',280,27,14,15,'v'],
+['p_kalechana','Sweet Kale mix + 150 g chickpeas + lemon','100 g kale mix + 150 g chickpeas',250,12,40,5,'v'],
+['p_kalepaneer','Sweet Kale mix + 80 g grilled paneer','100 g kale mix + 80 g paneer',310,17,14,20,'v'],
+['p_kaleegg','Sweet Kale mix + 2 free-range eggs','100 g kale mix + 2 eggs',200,15,10,11,'e'],
+['p_kaletofu','Sweet Kale mix + 150 g pan tofu','100 g kale mix + 150 g tofu',280,27,14,15,'v'],
 ['p_gybowl','Greek yogurt bowl: 200 g + berries + 10 g seeds','200 g yogurt + 100 g berries + 10 g seeds',230,22,18,7,'v'],
 ['p_skyrnuts','Skyr 170 g + 15 g walnuts','170 g skyr + 15 g walnuts',210,21,8,10,'v'],
 ['p_khichdi','Millet moong khichdi, complete meal (Instant Pot, 15 min)','300 g',320,13,50,6,'v'],
@@ -202,7 +202,7 @@ prot:[
 ['p_dalveg','Dal with veg, one pot (200 g dal + 150 g veg)','350 g',320,17,40,8,'v'],
 ['p_mushpaneer','Mushroom and paneer curry, one pot (150 g + 100 g)','250 g',350,23,10,24,'v'],
 ['p_chkmush','Chicken and mushroom curry, one pot (150 g + 100 g)','250 g',310,42,6,13,'n'],
-['p_falafel','Costco falafel, ready to eat (low protein, treat it as a carb)','4 pcs (100 g)',280,8,30,14,'v'],
+['p_falafel','Costco falafel, ready to eat (low protein, treat it as a carb)','4 falafel (100 g)',280,8,30,14,'v'],
 ['p_falafelkale','Falafel 3 pcs + Sweet Kale mix + 100 g Greek yogurt dip','3 falafel + 100 g kale mix + 100 g yogurt',350,19,30,13,'v'],
 ['p_chkkale','Grilled chicken 120 g on Sweet Kale mix, lemon','120 g chicken + 100 g kale mix',260,36,10,8,'n'],
 ['p_paneerkale','Grilled paneer 80 g on Sweet Kale mix, 1 tsp olive oil','80 g paneer + 100 g kale mix',290,15,10,22,'v'],
@@ -283,7 +283,7 @@ side:[
 ['s_raita','Raita','100 g',70,4,6,3,'v'],
 ['s_buttermilk','Buttermilk (majjiga)','300 ml',60,3,6,2,'v'],
 ['s_pickle','Pickle (avakaya etc.)','1 tsp',15,0,1,1,'v'],
-['s_papad','Papad, roasted','1',40,2,6,0,'v'],
+['s_papad','Papad, roasted','1 papad',40,2,6,0,'v'],
 ['s_ghee','Ghee','1 tsp',45,0,0,5,'v'],
 ['s_tomatopickle','Tomato pickle (tomato pachadi)','1 tsp (10 g)',20,0,2,1.5,'v'],
 ['s_cucumber','Cucumber, raw','150 g',25,1,5,0,'v'],
@@ -300,12 +300,12 @@ side:[
 ['s_curd150','Curd, low-fat','150 g',90,6,7,3,'v'],
 ],
 treat:[
-['t_thaliveg','Veg thali: rice, dal, 2 curries, curd, pickle, papad','1 plate',650,20,100,18,'v'],
-['t_thalichk','Chicken thali: rice, chicken curry, dal, curry, curd, pickle','1 plate',760,38,95,22,'n'],
-['t_chkbir','Chicken biryani','1 plate (350 g)',600,30,70,20,'tn'],
-['t_mutbir','Mutton biryani','1 plate (350 g)',700,30,70,30,'tn'],
-['t_eggbir','Egg biryani','1 plate',580,22,70,22,'te'],
-['t_vegbir','Veg biryani','1 plate (350 g)',500,10,80,15,'t'],
+['t_thaliveg','Veg thali: rice, dal, 2 curries, curd, pickle, papad','1 serving',650,20,100,18,'v'],
+['t_thalichk','Chicken thali: rice, chicken curry, dal, curry, curd, pickle','1 serving',760,38,95,22,'n'],
+['t_chkbir','Chicken biryani','350 g',600,30,70,20,'tn'],
+['t_mutbir','Mutton biryani','350 g',700,30,70,30,'tn'],
+['t_eggbir','Egg biryani','350 g',580,22,70,22,'te'],
+['t_vegbir','Veg biryani','350 g',500,10,80,15,'t'],
 ['t_vegbir200','Veg biryani, small','200 g',290,6,46,9,'t'],
 ['t_chkbir200','Chicken biryani, small','200 g',340,17,40,11,'tn'],
 ['t_eggfriedrice','Egg fried rice','300 g',480,16,70,14,'te'],
@@ -316,24 +316,24 @@ treat:[
 ['t_lemonrice','Lemon rice','250 g',380,6,65,10,'t'],
 ['t_tomatorice','Tomato rice / tomato bath','250 g',380,6,65,10,'t'],
 ['t_sambarrice','Sambar rice','300 g',360,11,62,6,'t'],
-['t_dosa2chutney','Dosa 2 with chutney and sambar','',480,12,72,16,'t'],
-['t_idli4','Idli 4 with sambar and chutney','',380,12,70,5,'t'],
+['t_dosa2chutney','Dosa 2 with chutney and sambar','1 serving',480,12,72,16,'t'],
+['t_idli4','Idli 4 with sambar and chutney','1 serving',380,12,70,5,'t'],
 ['t_upmafull','Upma, big plate','80 g rava',360,8,64,8,'t'],
 ['t_pongal','Ven pongal','250 g',420,12,60,14,'t'],
-['t_chapati2curry','Chapati 2 with mixed veg curry','',360,10,52,12,'t'],
-['t_parotta','Parotta with kurma','2',620,12,70,32,'t'],
+['t_chapati2curry','Chapati 2 with mixed veg curry','1 serving',360,10,52,12,'t'],
+['t_parotta','Parotta with kurma','2 parotta',620,12,70,32,'t'],
 ['t_pulao','Veg pulao with raita','300 g',450,10,70,14,'t'],
 ['t_pastachk','Pasta with chicken, white sauce','300 g',600,30,60,25,'tn'],
 ['t_pastaarr','Pasta arrabbiata with veg','300 g',450,12,70,12,'t'],
 ['t_pastapan','Pasta with paneer or tofu, tomato sauce','300 g',520,22,65,18,'t'],
 ['t_pastaww','Whole wheat pasta with chicken and veg, olive oil','300 g',520,35,55,15,'tn'],
 ['t_pizza','Pizza, thin crust','2 slices',500,20,55,22,'t'],
-['t_dosaghee','Ghee roast dosa','1',350,6,45,16,'t'],
-['t_bajji','Mirchi bajji / punugulu','4 pcs',320,6,36,18,'t'],
-['t_panbir','Paneer biryani','1 plate (350 g)',550,18,75,18,'t'],
+['t_dosaghee','Ghee roast dosa','1 dosa',350,6,45,16,'t'],
+['t_bajji','Mirchi bajji / punugulu','4 pieces',320,6,36,18,'t'],
+['t_panbir','Paneer biryani','350 g',550,18,75,18,'t'],
 ['t_murukku','Murukku / mixture / chakli','30 g',150,3,18,8,'t'],
-['t_samosa','Samosa','1',260,5,30,13,'t'],
-['t_vada','Medu vada with chutney','2',300,8,32,16,'t'],
+['t_samosa','Samosa','1 samosa',260,5,30,13,'t'],
+['t_vada','Medu vada with chutney','2 vada',300,8,32,16,'t'],
 ['t_puripotato','Puri 2 + potato curry 100 g','2 puri + 100 g curry',420,7,50,20,'t'],
 ],
 snack:[
@@ -342,14 +342,14 @@ snack:[
 ['k_gyberries','Greek yogurt with berries','170 g + 50 g',135,17,12,0,'v'],
 ['k_whey','Whey protein in water','30 g',120,24,3,1,'v'],
 ['k_wheymilk','Whey with 3% milk','30 g + 200 ml',240,31,15,7,'v'],
-['k_eggs2','Free-range eggs, boiled','2 whole',140,12,1,10,'e'],
-['k_whites','Boiled egg whites','4',70,14,1,0,'e'],
+['k_eggs2','Free-range eggs, boiled','2 eggs (100 g)',140,12,1,10,'e'],
+['k_whites','Boiled egg whites','4 whites',70,14,1,0,'e'],
 ['k_chana','Roasted chana','50 g',180,10,30,3,'v'],
 ['k_peanuts','Peanuts, roasted, unsalted','30 g',170,8,5,14,'v'],
-['k_almonds','Almonds','15 (20 g)',120,4,4,10,'v'],
+['k_almonds','Almonds','15 almonds (20 g)',120,4,4,10,'v'],
 ['k_nuts','Mixed nuts','25 g',150,5,5,13,'v'],
 ['k_bmchana','Buttermilk 300 ml + roasted chana 30 g','300 ml + 30 g chana',180,10,25,3,'v'],
-['k_bar','Protein bar (20 g protein)','1',200,20,22,7,'v'],
+['k_bar','Protein bar (20 g protein)','1 bar',200,20,22,7,'v'],
 ['k_paneer','Paneer cubes, low-fat','80 g',200,14,3,15,'v'],
 ['k_cottage','Cottage cheese','100 g',90,11,3,3,'v'],
 ['k_cheeseapple','Cheese 30 g + apple','30 g cheese + 1 apple',200,7,22,10,'v'],
@@ -366,8 +366,8 @@ snack:[
 ['k_cornchaat','Sweet corn chaat (frozen corn, 3 min)','150 g',150,5,30,2,'v'],
 ['k_nutsberries','Mixed nuts 20 g + frozen berries 100 g','20 g nuts + 100 g berries',170,5,16,10,'v'],
 ['k_gychia','Greek yogurt 170 g + chia 10 g + berries 50 g','170 g yogurt + 10 g chia + 50 g berries',200,20,18,6,'v'],
-['k_cheesestick','Mozzarella cheese stick','1 (21 g)',70,6,1,5,'v'],
-['k_cheesestick2','Mozzarella cheese sticks','2',140,12,2,10,'v'],
+['k_cheesestick','Mozzarella cheese stick','1 stick (21 g)',70,6,1,5,'v'],
+['k_cheesestick2','Mozzarella cheese sticks','2 sticks (42 g)',140,12,2,10,'v'],
 ['k_cheesefruit','Cheese stick + apple','1 stick (21 g) + 1 apple',150,6,22,5,'v'],
 ['k_freshmozz','Fresh mozzarella with tomato and basil (caprese)','60 g',150,11,2,11,'v'],
 ['k_none','Skip this snack','nothing',0,0,0,0,'v'],
@@ -385,9 +385,9 @@ fruit:[
 ['f_pear','Pear','1 medium',100,1,27,0,'v'],
 ['f_mango','Mango','100 g',60,1,15,0,'v'],
 ['f_melon','Watermelon / muskmelon','200 g',60,1,15,0,'v'],
-['f_kiwi','Kiwi','2',90,2,22,1,'v'],
-['f_clementine','Clementine','1',35,1,9,0,'v'],
-['f_clementine2','Clementines','2',70,1,18,0,'v'],
+['f_kiwi','Kiwi','2 kiwi',90,2,22,1,'v'],
+['f_clementine','Clementine','1 clementine',35,1,9,0,'v'],
+['f_clementine2','Clementines','2 clementines',70,1,18,0,'v'],
 ['f_honeydew','Honeydew melon','200 g',70,1,18,0,'v'],
 ['f_mixedberries','Mixed berries, frozen','100 g',50,1,12,0,'v'],
 ['f_none','Skip fruit','nothing',0,0,0,0,'v'],
@@ -400,7 +400,7 @@ drink:[
 ['eo_latte','Latte with 2% milk, medium','1 medium (16 oz)',190,12,18,7,'v'],
 ['d_water','Warm water','250 ml',0,0,0,0,'v'],
 ['d_limewater','Warm water 500 ml with a squeeze of lime','500 ml + half a lime',5,0,1,0,'v'],
-['d_coffee','Black coffee or green tea, no sugar','1 cup, 250 ml',5,0,0,0,'v'],
+['d_coffee','Black coffee or green tea, no sugar','250 ml',5,0,0,0,'v'],
 ['d_jeera','Jeera / ajwain water','200 ml',5,0,1,0,'v'],
 ['d_creatine','Creatine in water','5 g',5,0,0,0,'v'],
 ['d_tablet','Morning tablet with plain water first, lime water only after 45 to 60 min','1 tablet + 250 ml water',0,0,0,0,'v'],
@@ -639,7 +639,7 @@ const EXTRA = {
     ['bf_cereal1','Breakfast cereal, dry, 1 cup (add milk separately)','1 cup (30 g)',110,2,25,1,'v'],
     ['bf_pancake1','Pancake, 1 medium, plain','1 (40 g)',90,2,15,2,'v'],
     ['bf_waffle1','Waffle, 1, plain','1 (75 g)',220,6,25,11,'v'],
-    ['bf_oatsplain','Oats cooked in water, 1 bowl','40 g dry',150,5,27,3,'v'],
+    ['bf_oatsplain','Oats cooked in water','40 g dry',150,5,27,3,'v'],
     ['bf_chai1','Tea with milk, 1 cup, 1 tsp sugar','1 cup (200 ml)',60,2,8,2,'v'],
     ['bf_coffeemilk1','Coffee with milk, 1 cup, 1 tsp sugar','1 cup (200 ml)',60,2,7,2,'v'],
     ['bf_filtercoffee','Filter coffee, 1 small cup','1 (120 ml)',70,2,9,3,'v'],
@@ -680,7 +680,7 @@ const EXTRA = {
     ['sn_veggiestraw','Veggie straws','28 g (38 straws)',130,0,17,7,'v'],
     ['sn_pretzel','Pretzels','30 g',110,3,23,1,'v'],
     ['sn_protchips','Quest protein chips, 1 bag','1 bag (32 g)',140,19,5,5,'v'],
-    ['sn_mixture','Mixture / chivda / boondi','30 g (small bowl)',150,4,15,9,'v'],
+    ['sn_mixture','Mixture / chivda / boondi','30 g',150,4,15,9,'v'],
     ['sn_bananachips','Banana chips','30 g',150,1,17,10,'v'],
     ['sn_khakra','Khakra, 1','1 (12 g)',50,2,8,2,'v'],
     ['sn_samosa','Samosa, 1 medium','1 (100 g)',260,5,30,14,'v'],
@@ -1059,6 +1059,8 @@ const REDIR={ ca_timsdd:['eo_dd_med',1],
   v_sorakaya:['h_sorakaya',1], v_carrotfry:['h_carrotfry',1.5], v_beansfry:['h_beansfry',1.5], s_avakaya:['h_avakaya',1], s_podi:['h_podi',1],
   sn_laddu:['sw_laddu_h',1], sn_mysorepak:['sw_mysorepak',1], sn_gulab:['sw_gulab1',1] };
 for(const id in REDIR){ if(F[id]) F[id].hidden=true; }
+// v19.3: bowls, plates and glasses are not measures. Show the weight; where none is listed, it is one serving.
+Object.values(F).forEach(it=>{ const m=(it.g||'').match(/^(\d+(?:\.\d+)?)\s*(?:small\s+|large\s+)?(?:bowls?|plates?|glass(?:es)?)\b\s*(?:\((.*)\))?\s*$/i); if(!m) return; const w=(m[2]||'').match(/^\s*(?:about\s*)?(\d+(?:\.\d+)?)\s*(g|ml)\s*$/i); it.g=w?w[1]+' '+w[2]:(+m[1]===1?'1 serving':m[1]+' servings'); });
 function canon(x){ const r=REDIR[x.id]; return r&&F[r[0]] ? {id:r[0],q:+((x.q||1)*r[1]).toFixed(3)} : x; }
 // v16.1: cuisines. Every row carries cu: a set of 'in' (Indian) and/or 'ca' (Canadian and American). Rows added for one cuisine get
 // that tag; the older library is Indian home food, with the generic and western items (eggs, oats, salads, grilled chicken, snacks,
@@ -2061,13 +2063,20 @@ function tot(items){ const t={k:0,p:0,c:0,f:0}; items.forEach(x=>{ const it=F[x.
 function tagHtml(t){ return t==='v'?'<em>veg</em>':t==='e'?'<em class="e">egg</em>':t==='n'?'<em class="n">non-veg</em>':t==='t'?'<em data-s="s14">treat</em>':t==='tn'?'<em class="n">treat, non-veg</em>':'<em class="e">treat, egg</em>'; }
 function pill(t){ return t==='v'?'v':t==='e'||t==='te'?'e':t==='n'||t==='tn'?'n':'t'; }
 const MEASURE=/^(\d+(?:\.\d+)?|half|½)\s*(cups?|tbsp|tsp|scoops?|glass(?:es)?|bowls?|handfuls?|slices?|squares?|packs?|bags?|plates?|servings?|cans?|pieces?|pcs)\b/i;
+// v19.3: one standard for portions. Every food is measured in g, ml, a count (pcs), tsp/tbsp/cup, or servings (mixed plates and anything with a "+").
 function baseOf(it){ if(!it.g) return null; let m;
-  m=it.g.match(/^(\d+(?:\.\d+)?)\s*\((\d+(?:\.\d+)?)\s*(g|ml)\)\s*$/); if(m) return {n:+m[1],unit:'pcs',step:+m[1]>=4?1:0.5,gper:+m[2]/+m[1]};   // "1 (40 g)", "16 crackers" style: count first, grams behind
-  m=it.g.match(MEASURE); if(m){ const n=/^half|½/i.test(m[1])?0.5:+m[1]; const u=m[2].toLowerCase().replace(/s$/,'').replace('pcs','piece'); const gm=it.g.match(/\((\d+(?:\.\d+)?)\s*(g|ml)\)/); return {n,unit:u==='piece'?'pcs':u,step:u==='tbsp'||u==='tsp'?1:0.5,gper:gm?+gm[1]/n:null}; }
+  if(/\+/.test(it.g)) return {n:1,unit:'serving',step:0.5};   // "2 eggs + 1 slice": the whole thing is one serving
+  m=it.g.match(/^(\d+(?:\.\d+)?)\s*\((\d+(?:\.\d+)?)\s*(g|ml)\)\s*$/); if(m) return {n:+m[1],unit:'pcs',step:+m[1]>=4?1:0.5,gper:+m[2]/+m[1]};   // "1 (40 g)": count first, grams behind
+  m=it.g.match(MEASURE); if(m){ const n=/^half|½/i.test(m[1])?0.5:+m[1]; let u=m[2].toLowerCase(); u=/^glass/.test(u)?'glass':u.replace(/s$/,''); if(/^(pc|piece|slice|square|pack|bag|can|scoop)$/.test(u)) u='pcs'; const gm=it.g.match(/\((\d+(?:\.\d+)?)\s*(g|ml)\)/); return {n,unit:u,step:u==='tbsp'||u==='tsp'?1:(u==='pcs'&&n>=4?1:0.5),gper:gm?+gm[1]/n:null}; }
+  m=it.g.match(/^(\d+(?:\.\d+)?)\s+[a-z][a-z -]*?\s*\((?:about\s*)?(\d+(?:\.\d+)?)\s*(g|ml)\)\s*$/i); if(m) return {n:+m[1],unit:'pcs',step:+m[1]>=4?1:0.5,gper:+m[2]/+m[1]};   // "2 eggs (100 g)": count leads, grams behind
   m=it.g.match(/(\d+(?:\.\d+)?)\s*(g|ml)\b/); if(m) return {n:+m[1],unit:m[2],step:m[2]==='ml'?50:10};
   m=it.g.match(/^(\d+(?:\.\d+)?)\b/); if(m) return {n:+m[1],unit:'pcs',step:1};
   if(/^half\b/i.test(it.g)) return {n:0.5,unit:'pcs',step:0.5}; return null; }
-function fmtG(it,q){ if(!it.g) return q===1?'':q+' x'; if(q===1) return it.g; const pm=it.g.match(/^(\d+(?:\.\d+)?)(\s.*)?\((\d+(?:\.\d+)?)\s*(g|ml)\)\s*$/); if(pm){ const cnt=+(+pm[1]*q).toFixed(1); let mid=pm[2]||' '; if(cnt>1) mid=mid.replace(/\b(cup|bowl|glass|scoop|slice|square|pack|bag|plate|serving|piece)\b(?!s)/i,(m)=>m+(m.toLowerCase()==='glass'?'es':'s')); return (cnt===0.5?'½':cnt===1.5?'1½':String(cnt))+mid+'('+Math.round(+pm[3]*q)+' '+pm[4]+')'; } const b0=baseOf(it); if(b0&&b0.unit==='pcs'&&/^\d/.test(it.g)) return it.g.replace(/^(\d+(?:\.\d+)?)\b/,()=>String(+(b0.n*q).toFixed(1))).replace(/\((\d+(?:\.\d+)?)\s*(g|ml)\)/,(m,a,u)=>'('+Math.round(+a*q)+' '+u+')'); if(/\d+\s*(g|ml)\b/.test(it.g)) return it.g.replace(/(\d+(?:\.\d+)?)\s*(g|ml)\b/g,(m,a,u)=>Math.round(+a*q)+' '+u); const b=baseOf(it); if(b&&b.unit==='pcs') return it.g.replace(/^(\d+(?:\.\d+)?|half)\b/i,()=>String(+(b.n*q).toFixed(1))); return q+' x '+it.g; }
+function unitLabel(b,q){ const c=b.n*q; return b.unit==='pcs'?(c===1?'pc':'pcs'):b.unit==='serving'?'serv':b.unit; }
+const SING={eggs:'egg',whites:'white',slices:'slice',squares:'square',pieces:'piece',sticks:'stick',pancakes:'pancake',almonds:'almond',clementines:'clementine',servings:'serving',cups:'cup',crackers:'cracker',bars:'bar',wraps:'wrap',rolls:'roll',wings:'wing',tacos:'taco',scoops:'scoop',figs:'fig',cubes:'cube',samosas:'samosa',packs:'pack',bags:'bag',cans:'can',jars:'jar',bottles:'bottle'};
+function fracN(c){ return c===0.5?'½':c===1.5?'1½':c===2.5?'2½':String(c); }
+function plural(text,cnt){ return text.replace(/^(\s*)([a-z]+)\b/i,(m,sp,w)=>{ const l=w.toLowerCase(); if(cnt<=1) return sp+(SING[l]||w); const pl=Object.keys(SING).find(k=>SING[k]===l); return sp+(pl||w); }); }
+function fmtG(it,q){ if(!it.g) return q===1?'':q+' x'; if(q===1) return it.g; const bs=baseOf(it); if(bs&&bs.unit==='serving') return /^1 serving$/i.test(it.g)?fracN(q)+(q>1?' servings':' serving'):fracN(q)+' × ('+it.g+')'; const pm=it.g.match(/^(\d+(?:\.\d+)?)(\s.*)?\((\d+(?:\.\d+)?)\s*(g|ml)\)\s*$/); if(pm){ const cnt=+(+pm[1]*q).toFixed(1); let mid=pm[2]||' '; mid=mid.replace(/^(\s*)(.*?)(\s*)$/,(m,a,w,z)=>a+plural(w,cnt)+z); if(cnt>1) mid=mid.replace(/\b(cup|bowl|glass|scoop|slice|square|pack|bag|plate|serving|piece)\b(?!s)/i,(m)=>m+(m.toLowerCase()==='glass'?'es':'s')); return (cnt===0.5?'½':cnt===1.5?'1½':String(cnt))+mid+'('+Math.round(+pm[3]*q)+' '+pm[4]+')'; } const b0=baseOf(it); if(b0&&b0.unit==='pcs'&&/^\d/.test(it.g)) return it.g.replace(/^(\d+(?:\.\d+)?)\b(\s*)([a-z]+)?/i,(m,a,sp,w)=>{ const c=+(b0.n*q).toFixed(1); return fracN(c)+(w?sp+plural(w,c):sp); }).replace(/\((\d+(?:\.\d+)?)\s*(g|ml)\)/,(m,a,u)=>'('+Math.round(+a*q)+' '+u+')'); if(/\d+\s*(g|ml)\b/.test(it.g)) return it.g.replace(/(\d+(?:\.\d+)?)\s*(g|ml)\b/g,(m,a,u)=>Math.round(+a*q)+' '+u); const b=baseOf(it); if(b&&b.unit==='pcs') return it.g.replace(/^(\d+(?:\.\d+)?|half)\b/i,()=>String(+(b.n*q).toFixed(1))); return q+' x '+it.g; }
 
 // ================= RENDER =================
 let _lastView=null,_lastDay=null;
@@ -2139,7 +2148,7 @@ function renderPlan(){
     let html=`<div class="hd" role="button" tabindex="0" aria-expanded="${opn}" data-fold="${mi}"><span class="ico ${mcat} tile">${ICON[mcat]||ICON.mine}</span><div class="hdt"><b>${mname}</b><span><em>${tshort}</em> · ${m.items.length?`${m.items.length} item${m.items.length>1?'s':''} · `:''}${mt.k} kcal${ptgt?` · <b class="pcol" data-c="${pc}">${mt.p} / ${ptgt} g protein</b>`:''}</span></div>${fut?'':`<button class="btn addr" data-a="add" data-mi="${mi}" title="Add food" aria-label="Add food to ${m.name}">+</button>`}<span class="fchev" aria-hidden="true"></span></div><div class="mbody">`;
     m.items.forEach((x,ii)=>{ const it=F[x.id]; if(!it) return;
       html+=`<div class="item" data-cat="${it.cat}">${ic(it.cat)}<div><div class="n">${it.n}</div><div class="eat">Eat <b>${fmtG(it,x.q)||'as listed'}</b> · ${Math.round(it.k*x.q)} kcal</div><div class="chips"><span class="chip p">Protein ${Math.round(it.p*x.q)} g</span><span class="chip c">Carbs ${Math.round(it.c*x.q)} g</span><span class="chip f">Fat ${Math.round(it.f*x.q)} g</span>${tagHtml(it.t)}</div></div>
-        ${fut?'':`<div class="ctl">${(it.cat==='gym'||it.cat==='drink')?'':(()=>{ const b=baseOf(it); return b ? `<button class="btn q" data-a="dec" data-mi="${mi}" data-ii="${ii}">−</button><input class="amt" type="number" inputmode="decimal" step="${b.step}" min="0" value="${+(b.n*x.q).toFixed(1)}" data-mi="${mi}" data-ii="${ii}"><span class="unit">${b.unit==='pcs'?(b.n*x.q===1?'pc':'pcs'):b.unit}</span><button class="btn q" data-a="inc" data-mi="${mi}" data-ii="${ii}">+</button>` : `<button class="btn q" data-a="dec" data-mi="${mi}" data-ii="${ii}">−</button><span class="qty">${x.q}x</span><button class="btn q" data-a="inc" data-mi="${mi}" data-ii="${ii}">+</button>`; })()}<button class="btn sw" data-a="swap" data-mi="${mi}" data-ii="${ii}">Swap</button><select class="mvsel" data-mi="${mi}" data-ii="${ii}" aria-label="Move to another meal"><option value="">Move…</option>${plan.map((mm,j)=>j===mi||/^gym$/i.test(mm.name.trim())?'':`<option value="${j}">${esc(mm.name.replace(/ \(.*\)/,''))}</option>`).join('')}</select><button class="btn x" data-a="del" data-mi="${mi}" data-ii="${ii}">×</button></div>`}</div>`; });
+        ${fut?'':`<div class="ctl">${(it.cat==='gym'||it.cat==='drink')?'':(()=>{ const b=baseOf(it); return b ? `<button class="btn q" data-a="dec" data-mi="${mi}" data-ii="${ii}">−</button><input class="amt" type="number" inputmode="decimal" step="${b.step}" min="0" value="${(b.unit==='g'||b.unit==='ml')?Math.round(b.n*x.q):+(b.n*x.q).toFixed(1)}" data-mi="${mi}" data-ii="${ii}"><span class="unit">${unitLabel(b,x.q)}</span><button class="btn q" data-a="inc" data-mi="${mi}" data-ii="${ii}">+</button>` : `<button class="btn q" data-a="dec" data-mi="${mi}" data-ii="${ii}">−</button><span class="qty">${x.q}x</span><button class="btn q" data-a="inc" data-mi="${mi}" data-ii="${ii}">+</button>`; })()}<button class="btn sw" data-a="swap" data-mi="${mi}" data-ii="${ii}">Swap</button><select class="mvsel" data-mi="${mi}" data-ii="${ii}" aria-label="Move to another meal"><option value="">Move…</option>${plan.map((mm,j)=>j===mi||/^gym$/i.test(mm.name.trim())?'':`<option value="${j}">${esc(mm.name.replace(/ \(.*\)/,''))}</option>`).join('')}</select><button class="btn x" data-a="del" data-mi="${mi}" data-ii="${ii}">×</button></div>`}</div>`; });
     if(!m.items.length){ const sg=(template(S.day)[mi]||{}).items||[]; if(sg.length&&!/^gym$/i.test(m.name.trim())){ const st=tot(sg); html+=`<div class="sugg"><div class="sgh"><span>Suggested for ${isVeg()?'a veg':'a non-veg'} day · ${st.k} kcal · ${st.p} g protein</span>${fut?'':`<button class="btn q sgall" data-a="suggall" data-mi="${mi}">Add all</button>`}</div>${sg.map((x,si)=>{ const it=F[x.id]; if(!it) return ''; return `<div class="sgi"><span>${ic(it.cat)}</span><span class="sgn">${it.n}${fmtG(it,x.q)?' · '+fmtG(it,x.q):''}<small>${Math.round(it.k*x.q)} kcal · ${Math.round(it.p*x.q)} g protein</small></span>${fut?'':`<button class="btn q sgadd" data-a="sugg" data-mi="${mi}" data-ii="${si}" aria-label="Add ${it.n}">+</button>`}</div>`; }).join('')}</div>`; } else if(fut) html+=`<div class="addrow dim"><span class="note">Nothing suggested</span></div>`; }
     if(fut){}
     else if(!m.items.length){
@@ -2485,7 +2494,7 @@ function renderSheet(){
     let chips='';
     if(!cur&&it.cat!=='gym'&&it.cat!=='drink'&&b00&&b00.n>0&&!combo){
       if(b00.unit==='pcs'){ chips=[0.5,1,1.5,2].map(qq=>{ const c=b00.n*qq; return chip(qq,frac(c)+(b00.gper?' · '+Math.round(b00.gper*c)+' g':'')); }).join(''); }
-      else if(b00.unit==='g'||b00.unit==='ml'){ const u=b00.unit; if(b00.n>=50&&u==='g'){ chips=[[30,'2 tbsp'],[50,'½ bowl'],[100,'1 bowl'],[150,'1½ bowls']].map(([g,l])=>chip(+(g/b00.n).toFixed(3),l+' · '+g+' g')).join(''); } else { chips=[0.5,1,1.5,2].map(qq=>chip(qq,Math.round(b00.n*qq)+' '+u)).join(''); } }
+      else if(b00.unit==='g'||b00.unit==='ml'){ const u=b00.unit; { chips=[0.5,1,1.5,2].map(qq=>chip(qq,Math.round(b00.n*qq)+' '+u)).join(''); } }
       else { chips=[0.5,1,1.5,2].map(qq=>{ const c=b00.n*qq; return chip(qq,frac(c)+' '+b00.unit+(c>1&&!/tbsp|tsp/.test(b00.unit)?'s':'')); }).join(''); }
     }
     const pre=chips?`<div class="pre">${chips}</div>`:'';
