@@ -13,7 +13,7 @@ function mailFrom(): string { $host = preg_replace('/^www\./', '', $_SERVER['HTT
 
 // Renders the branded shell around a short message with one button.
 function emailHtml(string $title, string $intro, string $btnText, string $btnUrl, string $outro = ''): string {
-  $name = htmlspecialchars(brand('BRAND_NAME', 'Meal Planner')); $color = brand('BRAND_COLOR', '#FFC928'); if (!preg_match('/^#[0-9a-fA-F]{6}$/', $color)) $color = '#FFC928'; $logo = brand('BRAND_LOGO', appUrl() . 'icon-192.png?v=3');
+  $name = htmlspecialchars(brand('BRAND_NAME', 'Fitbitly')); $color = brand('BRAND_COLOR', '#FFC928'); if (!preg_match('/^#[0-9a-fA-F]{6}$/', $color)) $color = '#FFC928'; $logo = brand('BRAND_LOGO', appUrl() . 'icon-192.png?v=3');
   $lum = (0.299 * hexdec(substr($color, 1, 2)) + 0.587 * hexdec(substr($color, 3, 2)) + 0.114 * hexdec(substr($color, 5, 2))) / 255; $onColor = $lum > 0.6 ? '#0C0F14' : '#ffffff';   // dark text on a light button, white on a dark one   // version the address: mail clients cache images by URL
   $t = htmlspecialchars($title); $i = nl2br(htmlspecialchars($intro)); $b = htmlspecialchars($btnText); $u = htmlspecialchars($btnUrl); $o = nl2br(htmlspecialchars($outro));
   $host = htmlspecialchars(preg_replace('#^https?://#', '', rtrim(appUrl(), '/')));
@@ -35,7 +35,7 @@ function emailHtml(string $title, string $intro, string $btnText, string $btnUrl
 HTML;
 }
 function sendMail(string $to, string $subject, string $title, string $intro, string $btnText, string $btnUrl, string $outro = ''): bool {
-  $name = brand('BRAND_NAME', 'Meal Planner'); $from = mailFrom(); $reply = brand('MAIL_REPLY', $from);
+  $name = brand('BRAND_NAME', 'Fitbitly'); $from = mailFrom(); $reply = brand('MAIL_REPLY', $from);
   $host = preg_replace('/:\d+$/', '', $_SERVER['HTTP_HOST'] ?? 'localhost');
   $text = "$title\n\n$intro\n\n$btnText:\n$btnUrl\n\n$outro\n\n$name, $host";
   $html = emailHtml($title, $intro, $btnText, $btnUrl, $outro);
@@ -56,13 +56,13 @@ function mailReset(string $to, string $name, string $token): bool {
   return sendMail($to, 'Your sign-in reset link', "Hi $name, here is your reset link", "You asked for a reset link for your account. Open it to choose a new sign-in. The link works for one hour and once only.", 'Open reset link', appUrl() . '#reset=' . $token, "If you did not ask for this, nothing changes and you can ignore this message.");
 }
 function mailJoin(string $to, string $name, string $byName, string $household, string $token): bool {
-  return sendMail($to, "$byName invited you to join $household on " . brand('BRAND_NAME', 'Meal Planner'), "Hi $name, $byName invited you", "$byName asked you to join the household \"$household\". If you accept, your account moves there with all your logs, weights and targets, and $byName can see and edit them as the household owner. Nothing changes until you accept. The link works for 7 days.", 'Review the invitation', appUrl() . '#joinhh=' . $token, "Not expecting this? Ignore the e-mail and nothing happens.");
+  return sendMail($to, "$byName invited you to join $household on " . brand('BRAND_NAME', 'Fitbitly'), "Hi $name, $byName invited you", "$byName asked you to join the household \"$household\". If you accept, your account moves there with all your logs, weights and targets, and $byName can see and edit them as the household owner. Nothing changes until you accept. The link works for 7 days.", 'Review the invitation', appUrl() . '#joinhh=' . $token, "Not expecting this? Ignore the e-mail and nothing happens.");
 }
 function mailMoved(string $to, string $name, string $byName, string $oldHousehold): bool {
-  return sendMail($to, "You now have your own household on " . brand('BRAND_NAME', 'Meal Planner'), "Hi $name, a change to your household", "$byName moved you out of the household \"$oldHousehold\". Nothing was deleted: your account, logs, weights, targets and photo are all still yours, and you are now the owner of a household of your own. Open the app as usual; your sign-in is unchanged.", 'Open the app', appUrl(), "If you expected to stay together, $byName can invite you back and you can accept with all your data.");
+  return sendMail($to, "You now have your own household on " . brand('BRAND_NAME', 'Fitbitly'), "Hi $name, a change to your household", "$byName moved you out of the household \"$oldHousehold\". Nothing was deleted: your account, logs, weights, targets and photo are all still yours, and you are now the owner of a household of your own. Open the app as usual; your sign-in is unchanged.", 'Open the app', appUrl(), "If you expected to stay together, $byName can invite you back and you can accept with all your data.");
 }
 function mailInvite(string $to, string $name, string $byName, string $household, string $token): bool {
-  return sendMail($to, "$byName invited you to $household on " . brand('BRAND_NAME', 'Meal Planner'), "Hi $name, $byName added you", "$byName added you to the household \"$household\". Open the link to finish setting up your account and start logging meals, water, sleep and weight on your own phone. The link works for 7 days.", 'Finish setting up', appUrl() . '#invite=' . $token, "Your meals and targets are your own; $byName can see them as the household owner.");
+  return sendMail($to, "$byName invited you to $household on " . brand('BRAND_NAME', 'Fitbitly'), "Hi $name, $byName added you", "$byName added you to the household \"$household\". Open the link to finish setting up your account and start logging meals, water, sleep and weight on your own phone. The link works for 7 days.", 'Finish setting up', appUrl() . '#invite=' . $token, "Your meals and targets are your own; $byName can see them as the household owner.");
 }
 
 // Brevo (https://www.brevo.com) transactional e-mail over HTTPS. Set in config.php:

@@ -1,5 +1,5 @@
 <?php
-// Meal Planner setup (v16). Two jobs, then it deletes itself:
+// Fitbitly setup (v16). Two jobs, then it deletes itself:
 //  1. Fresh install: no config.php yet. Creates config.php, the database and the first account (household owner).
 //  2. Upgrade from v15: config.php exists but there is no database yet. Moves the two JSON records into the database as
 //     two accounts in one household. Guarded by the existing app password.
@@ -21,7 +21,7 @@ function writeConfig(string $cfg, string $dataDir, bool $closed, string $admin =
        . "define('DATA_DIR', '" . addslashes($dataDir) . "');\n"
        . "define('SIGNUP_CLOSED', " . ($closed ? 'true' : 'false') . ");   // true: sign-up only with an invite link from an admin. false: public sign-up page.\n"
        . "define('ADMIN_EMAILS', ['" . addslashes($admin) . "']);   // accounts that can hand out sign-up invites (Settings → App admin)\n"
-       . "// Optional branding for e-mails: define('BRAND_NAME', 'Meal Planner'); define('BRAND_COLOR', '#0a84ff'); define('BRAND_LOGO', 'https://.../icon-192.png');\n"
+       . "// Optional branding for e-mails: define('BRAND_NAME', 'Fitbitly'); define('BRAND_COLOR', '#0a84ff'); define('BRAND_LOGO', 'https://.../icon-192.png');\n"
        . "// Optional mail settings: define('MAIL_FROM', 'noreply@example.com'); define('MAIL_REPLY', 'you@example.com'); define('APP_URL', 'https://meal.example.com/');\n";
   return file_put_contents($cfg, $php, LOCK_EX) !== false;
 }
@@ -88,9 +88,9 @@ elseif ($_SERVER['REQUEST_METHOD'] === 'POST') {
   }
 }
 header('Content-Type: text/html; charset=utf-8'); header('Cache-Control: no-store');
-?><!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Meal Planner setup</title>
+?><!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fitbitly setup</title>
 <style>body{font-family:-apple-system,system-ui,sans-serif;background:#f2f2f7;color:#1c1c1e;margin:0;padding:24px}main{max-width:520px;margin:0 auto;background:#fff;border-radius:18px;padding:24px;box-shadow:0 1px 3px rgba(0,0,0,.08)}h1{font-size:22px;margin:0 0 6px}p{color:#6e6e73;line-height:1.5;margin:0 0 18px}label{display:block;font-size:13px;font-weight:600;margin:12px 0 4px}input[type=text],input[type=email],input[type=password]{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:11px 12px;border:1px solid #d1d1d6;border-radius:10px;background:#fff}h2{font-size:15px;margin:22px 0 0;padding-top:16px;border-top:1px solid #e5e5ea}button{width:100%;margin-top:22px;font:inherit;font-size:16px;font-weight:600;padding:13px;border:0;border-radius:12px;background:#0a84ff;color:#fff}.err{background:#ffe5e3;color:#c0392b;padding:10px 12px;border-radius:10px;margin-bottom:12px}.ok{background:#e3f8e9;color:#1e7a3a;padding:14px;border-radius:12px;line-height:1.5}.chk{display:flex;gap:8px;align-items:center;font-size:14px;margin:8px 0}.chk input{width:18px;height:18px}.sys{font-size:13px;color:#6e6e73;margin:0 0 14px}.sys b{color:#1e7a3a}.sys i{color:#c0392b;font-style:normal}</style></head><body><main>
-<h1>Meal Planner <?= $mode === 'upgrade' ? 'upgrade to accounts' : 'setup' ?></h1>
+<h1>Fitbitly <?= $mode === 'upgrade' ? 'upgrade to accounts' : 'setup' ?></h1>
 <?php if ($done): ?>
 <div class="ok"><b>Done.</b> <?= $mode === 'upgrade' ? 'Your records are in the database and this page has deleted itself.' : 'Your account and the database are created and this page has deleted itself.' ?><br><br><?php foreach ($notes as $n) echo htmlspecialchars($n) . '<br>'; ?><br><a href="./">Open the app</a> and sign in with your e-mail.</div>
 <?php else: ?>

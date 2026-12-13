@@ -1,5 +1,5 @@
 <?php
-// Meal Planner API, v16 (accounts). JSON in, JSON out.
+// Fitbitly API, v16 (accounts). JSON in, JSON out.
 // Sign-up and sign-in are by e-mail + password. Every other request carries header X-App-Token: <session token>.
 // Who you are acting for is ?who=<member id>; it must be a member of your own household.
 // Data per person is still one JSON document (same shape as before), now in SQLite at DATA_DIR/app.db.

@@ -1,4 +1,4 @@
-# Meal Planner Security Hardening
+# Fitbitly Security Hardening
 
 A real web app I built and use daily: a household meal, check-in and workout planner, a small PHP API and SQLite on shared hosting, used as a hands-on security project. Version 1 worked but was written for function, not defence. This repo documents taking it from an unhardened baseline to a reasonably secure multi-household deployment, one change at a time, with evidence, and then keeping it that way while the product grew (v18 at the time of writing, 117 commits).
 
@@ -211,7 +211,7 @@ The app shell (HTML, JS, CSS, fonts, icons, splash images) is cached for offline
 **Problem.** The repo is public as a portfolio. Until v13 the client source contained both users' first names, body weights, calorie and protein targets and personal dietary notes. Anyone cloning the repo got them, and so did the ZAP reports, which embed the scanned response bodies.
 
 **Fix.**
-- The code refers only to `p1` and `p2`. Title, manifest, workout cues and sign-in screen are generic ("Meal Planner", "Person 1", "Person 2").
+- The code refers only to `p1` and `p2`. Title, manifest, workout cues and sign-in screen are generic ("Fitbitly", "Person 1", "Person 2").
 - Names, targets and notes live server-side (`profiles.json` in the data folder; `APP_PROFILES` in `config.php` is accepted as a starting point for older installs). `ping` returns them only after a correct password. Unauthenticated `ping` returns nothing personal. Since v15 they are edited in the app and validated by `api.php` (field allow-list, ranges, tags stripped).
 - Old data files are renamed to the generic account ids on first request (`APP_LEGACY_FILES`), so no history is lost.
 - Embedded response bodies and oversized evidence cells were stripped from the three ZAP HTML reports and replaced with a note. Alert tables and header evidence are unchanged.

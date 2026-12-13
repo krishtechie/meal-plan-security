@@ -5,7 +5,7 @@ define('BACKUP_KEEP', 30);                                // nightly copies of a
 define('SIGNUP_CLOSED', true);                           // true: sign-up only with an invite link from an admin. false: public sign-up page
 define('ADMIN_EMAILS', ['you@example.com']);              // accounts that can hand out sign-up invites (Settings → App admin)
 // Optional e-mail branding and delivery
-// define('BRAND_NAME', 'Meal Planner');
+// define('BRAND_NAME', 'Fitbitly');
 // define('BRAND_COLOR', '#FFC928');
 // define('BRAND_LOGO', 'https://meal.example.com/icon-192.png');
 // define('MAIL_FROM', 'noreply@meal.example.com');

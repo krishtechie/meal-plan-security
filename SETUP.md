@@ -132,7 +132,7 @@ E-MAIL DELIVERY
 
 E-MAIL BRANDING
   Optional in config.php:
-    define('BRAND_NAME', 'Meal Planner');
+    define('BRAND_NAME', 'Fitbitly');
     define('BRAND_COLOR', '#FFC928');
     define('BRAND_LOGO', 'https://yourdomain.com/mealplanner/icon-192.png');
     define('MAIL_FROM', 'noreply@yourdomain.com');
