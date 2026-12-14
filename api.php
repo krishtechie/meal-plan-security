@@ -19,7 +19,7 @@ $who  = (int)($_GET['who'] ?? 0);
 $tok  = $_SERVER['HTTP_X_APP_TOKEN'] ?? '';
 $now  = time();
 $method = $_SERVER['REQUEST_METHOD'];
-$ACTIONS = ['ping','member_move','join_info','join_accept','signup','login','logout','forgot','reset','verify','resend','sessions','revoke','get','put','rev','profile_put','routine_put','household_put','invite','member_remove','audit','account_delete','codes','code_new','code_revoke','joincheck','photo','photo_put','photo_del','account_put','email_change','password_change','logout_all','security','households'];
+$ACTIONS = ['ping','member_move','join_info','join_accept','signup','login','logout','forgot','reset','verify','resend','sessions','revoke','get','put','rev','profile_put','routine_put','wkdays_put','household_put','invite','member_remove','audit','account_delete','codes','code_new','code_revoke','joincheck','photo','photo_put','photo_del','account_put','email_change','password_change','logout_all','security','households'];
 $ADMINS = defined('ADMIN_EMAILS') && is_array(ADMIN_EMAILS) ? array_map('strtolower', ADMIN_EMAILS) : [];   // app admins: hand out sign-up invites, set in config.php only
 if (!in_array($a, $ACTIONS, true)) { $a = 'unknown'; }
 if (!preg_match('/^[a-f0-9]{64}$/', $tok)) { $tok = ''; }
@@ -328,6 +328,7 @@ function validateProfile($p): ?string {
     if ($f === 'avoid') { if (!is_array($v) || count($v) > 10) return 'bad avoid'; foreach ($v as $c) { if (!in_array($c, ['beef', 'pork', 'seafood', 'eggs', 'dairy', 'nuts', 'gluten', 'soy'], true)) return 'bad avoid item'; } continue; }
     // v16.5 onboarding: diet rules, fasting days, meals a day, workouts, the reason behind the goal
     if ($f === 'rules') { if (!is_array($v) || count($v) > 6) return 'bad rules'; foreach ($v as $c) { if (!in_array($c, ['halal', 'jain', 'vegan', 'lowcarb', 'diabetic'], true)) return 'bad rule'; } continue; }
+    if ($f === 'wkOn') { if (!is_array($v) || count($v) > 7) return 'bad training days'; foreach ($v as $d) { if (!is_int($d) || $d < 0 || $d > 6) return 'bad training day'; } continue; }
     if ($f === 'fastDays') { if (!is_array($v) || count($v) > 7) return 'bad fast days'; foreach ($v as $d) { if (!is_int($d) || $d < 0 || $d > 6) return 'bad fast day'; } continue; }
     if ($f === 'why') { if (!in_array($v, ['fat', 'muscle', 'health', 'event', 'habit'], true)) return 'bad why'; continue; }
     if ($f === 'wkType') { if (!in_array($v, ['gym', 'home', 'walk', 'yoga', 'sport', 'none'], true)) return 'bad workout'; continue; }
@@ -378,6 +379,17 @@ if ($a === 'routine_put') {
   q('UPDATE users SET profile=? WHERE id=?', [json_encode($prof, JSON_UNESCAPED_UNICODE), $target['id']]);
   audit('ok'); ok(meOut(row('SELECT * FROM users WHERE id=?', [$user['id']])));
 }
+// The weekdays a member trains on: saved on its own so nothing else in the profile is touched.
+if ($a === 'wkdays_put') {
+  needPost(); if (!$canWrite) fail(403, 'forbidden', 'You can only edit your own training days.');
+  $d = $body['days'] ?? null; if (!is_array($d) || count($d) < 1 || count($d) > 7) fail(422, 'rejected', 'Pick 1 to 7 training days.');
+  foreach ($d as $x) { if (!is_int($x) || $x < 0 || $x > 6) fail(422, 'rejected', 'bad training day'); }
+  $d = array_values(array_unique($d)); sort($d);
+  $prof = json_decode($target['profile'] ?? '{}', true); if (!is_array($prof)) $prof = [];
+  $prof['wkOn'] = $d; $prof['wkDays'] = count($d);
+  q('UPDATE users SET profile=? WHERE id=?', [json_encode($prof, JSON_UNESCAPED_UNICODE), $target['id']]);
+  audit('ok'); ok(meOut(row('SELECT * FROM users WHERE id=?', [$user['id']])));
+}
 if ($a === 'profile_put') {
   needPost(); if (!$canWrite) fail(403, 'forbidden', 'You can only edit your own profile.');
   $p = $body['profile'] ?? null; $err = validateProfile($p); if ($err) { fail(422, 'rejected', $err); }
@@ -388,10 +400,10 @@ if ($a === 'profile_put') {
     if ($f === 'notes') { $clean[$f] = array_values(array_map(fn($n) => trim(strip_tags($n)), $v)); }
     elseif ($f === 'meals') { $clean[$f] = array_values(array_map(fn($m) => ['name' => trim(strip_tags($m['name'])), 'time' => trim(strip_tags($m['time'])), 'nv' => array_values($m['nv'] ?? []), 'v' => array_values($m['v'] ?? []), 'vNoEgg' => array_values($m['vNoEgg'] ?? [])], $v)); }
     elseif (is_string($v)) { $clean[$f] = trim(strip_tags($v)); }
-    elseif (in_array($f, ['vegDays', 'cuisines', 'avoid', 'rules', 'fastDays', 'kit'], true)) { $clean[$f] = array_values(array_unique($v)); }
+    elseif (in_array($f, ['vegDays', 'cuisines', 'avoid', 'rules', 'fastDays', 'kit', 'wkOn'], true)) { $clean[$f] = array_values(array_unique($v)); }
     else { $clean[$f] = +$v; }
   }
-  $prev = json_decode($target['profile'] ?? '{}', true); if (is_array($prev) && isset($prev['routine'])) $clean['routine'] = $prev['routine']; if (is_array($prev) && isset($prev['kit']) && !isset($clean['kit'])) $clean['kit'] = $prev['kit'];   // other profile saves keep the home kit list   // the routine is saved by routine_put only
+  $prev = json_decode($target['profile'] ?? '{}', true); if (is_array($prev) && isset($prev['routine'])) $clean['routine'] = $prev['routine']; if (is_array($prev) && isset($prev['kit']) && !isset($clean['kit'])) $clean['kit'] = $prev['kit']; if (is_array($prev) && isset($prev['wkOn']) && !isset($clean['wkOn'])) $clean['wkOn'] = $prev['wkOn'];   // other profile saves keep the home kit list   // the routine is saved by routine_put only
   if ($name === '') fail(422, 'rejected', 'name required');
   q('UPDATE users SET name=?, profile=? WHERE id=?', [$name, json_encode($clean, JSON_UNESCAPED_UNICODE), $target['id']]);
   audit('ok'); ok(meOut(row('SELECT * FROM users WHERE id=?', [$user['id']])));
