@@ -44,7 +44,7 @@ Live instance: invitation only. The code is public; the people, targets and data
 - **Admin**: a security view built from the audit log (failed sign-ins, lockouts, bad tokens and invite links by IP), the newest backup, and a households overview that shows account facts only, never anyone's data.
 - **E-mail**: branded transactional mail through the Brevo API from the app's own authenticated domain (SPF, DKIM, DMARC); links carry tokens in the fragment, never in query strings or logs. A refused send is written to the audit log with the provider's status code.
 - **Identity**: the code knows no one. Names, targets and notes live in the database and are returned only to a signed-in member of the same household.
-- **Hosting**: LiteSpeed on cPanel shared hosting, HTTPS via AutoSSL, deployed from this repo with cPanel Git Version Control, data and backups above the web root.
+- **Hosting**: LiteSpeed on cPanel shared hosting, HTTPS via AutoSSL, deployed from this repo with cPanel Git Version Control, data and backups above the web root. Deploys are pull-based: a cron job on the server checks this repo every five minutes and runs the cPanel deploy only when `main` has a new commit (fast-forward only), so no deploy key or API token exists anywhere. cPanel API tokens cannot be scoped, so a push-based deploy would have put full control of the hosting account into CI secrets.
 
 ## Architecture
 
