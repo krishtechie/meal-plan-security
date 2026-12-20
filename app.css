@@ -1306,12 +1306,25 @@ html[data-theme=dark] .wthero,html[data-theme=dark] .wo.sess .sesshd{background:
 .wodays button{min-height:40px;border:0;border-radius:14px;background:var(--card2);color:var(--text);font:inherit;font-size:12.5px;font-weight:600;padding:0;cursor:pointer}
 .wodays button.on{background:var(--acc);color:var(--onAcc)}
 @media (max-width:899px){ #vWorkout .wodays button{background:#1B1F27;color:#C5CEDD} #vWorkout .wodays button.on{background:#FFC928;color:#0C0F14} }
-/* v19.8.1 sign-up invites list */
-.admbtns{display:flex;gap:6px;flex-shrink:0}
-.admbtns .btn{min-height:36px;padding:6px 12px;font-size:13.5px}
+/* v19.8.2 sign-up invites: one button style, no blue */
+#ovAdm .admcreate{display:block;width:100%;margin:10px 0 4px}
+#ovAdm .row.dev.adm{flex-wrap:wrap;row-gap:10px;padding-top:12px;padding-bottom:12px}
+.admst{border-radius:50%!important;position:relative}
+.adm.pending .admst{background:#FFC928}.adm.used .admst{background:#34c759}.adm.revoked .admst,.adm.expired .admst{background:var(--dim)}
+.admst:after{content:"";position:absolute;left:50%;top:50%}
+.adm.pending .admst:after{width:9px;height:9px;margin:-6px 0 0 -5px;border:2px solid #0C0F14;border-radius:50%;border-right-color:transparent;transform:rotate(45deg)}
+.adm.used .admst:after{width:11px;height:6px;margin:-5px 0 0 -6px;border-left:2.5px solid #fff;border-bottom:2.5px solid #fff;transform:rotate(-45deg)}
+.adm.revoked .admst:after,.adm.expired .admst:after{width:10px;height:2.5px;margin:-1px 0 0 -5px;background:#fff;border-radius:2px}
+.admbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;padding-left:42px;box-sizing:border-box}
+#ovAdm .admbtns .btn,#ovAdm .admlinkbtns .btn,#ovAdm .admclear{min-height:44px;border-radius:22px;font-size:15px;font-weight:600;padding:8px 14px}
+#ovAdm .admsend{background:var(--acc);color:var(--onAcc)}
+#ovAdm .admrev{background:transparent;color:var(--red);box-shadow:inset 0 0 0 1.5px var(--red)}
+.admlink{background:var(--card);border-radius:20px;padding:14px 16px;display:flex;flex-direction:column;gap:4px;margin:4px 0 8px;text-align:left}
+.admlink b{font-size:15px;color:var(--text)}.admlink span{font-size:13px;color:var(--muted)}
+.admlinkbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.admlinkbtns .btn[hidden]{display:none}.admlinkbtns:has(.btn[hidden]){grid-template-columns:1fr}
 .admpast{border-top:.5px solid var(--line)}
 .admpast summary{list-style:none;cursor:pointer;padding:14px 16px;font-size:15px;font-weight:600;display:flex;justify-content:space-between;gap:8px}
 .admpast summary::-webkit-details-marker{display:none}
 .admpast summary span{font-weight:400;font-size:13px;color:var(--muted)}
-.admpast .admclear{display:block;margin:10px auto 14px;color:var(--red)}
-@media (max-width:420px){ .row.dev:has(.admbtns){flex-wrap:wrap} .row.dev .admbtns{width:100%;justify-content:flex-end} }
+#ovAdm .admclear{display:block;width:calc(100% - 32px);margin:10px 16px 14px;background:transparent;color:var(--red);box-shadow:inset 0 0 0 1.5px var(--red)}
