@@ -1,6 +1,6 @@
 # Fitbitly Security Hardening
 
-A real web app I built and use daily: a household meal, check-in and workout planner, a small PHP API and SQLite on shared hosting, used as a hands-on security project. Version 1 worked but was written for function, not defence. This repo documents taking it from an unhardened baseline to a reasonably secure multi-household deployment, one change at a time, with evidence, and then keeping it that way while the product grew (v18 at the time of writing, 117 commits).
+A real web app I built and use daily: a household meal, check-in and workout planner, a small PHP API and SQLite on shared hosting, used as a hands-on security project. Version 1 worked but was written for function, not defence. This repo documents taking it from an unhardened baseline to a reasonably secure multi-household deployment, one change at a time, with evidence, and then keeping it that way while the product grew (v19.9 at the time of writing).
 
 Live instance: invitation only. The code is public; the people, targets and data are not.
 
@@ -35,13 +35,14 @@ Live instance: invitation only. The code is public; the people, targets and data
 - **Back end**: `api.php` over SQLite (`db.php`). Accounts (e-mail + bcrypt), households, one JSON document per person with revision-checked merges so two phones never overwrite each other, session tokens, one-time e-mail tokens for verify, reset, invite and join.
 - **Auth**: sign in by e-mail and password once; a 256-bit session token does the rest (30 idle days, 180 total, listed and revocable per device). Lockout is per IP and per account; a wrong re-entered password on the account page has its own counter and never locks the app.
 - **Households**: the first account owns a household and invites family by e-mail (up to 8). The owner sees and edits everyone's logs and profiles; members only their own. Every data request is checked against the caller's household. Members can be moved out to a household of their own with all their data, or invited to join one; nothing is deleted silently and Delete asks for the owner's password.
-- **Sign-up**: invitation only. Admins listed in `ADMIN_EMAILS` (server config) create one-use links; each creates a separate household the admin cannot read. Landing page, browser-only demo, privacy page.
-- **Onboarding**: six steps (body stats and units, goal and the reason behind it, diet and rules, fasting days, meals a day, cuisines, workouts: type, days, time, experience, home equipment). Calorie and protein targets by Mifflin-St Jeor with hard floors (never below the resting rate or 1,200/1,500 kcal), a soft 20 percent cap with a warning up to 30 percent, and a weekly loss-trend check. Everything stays editable in Profiles. Adults only.
-- **Logging**: a food library of about 750 Indian, Canadian and eating-out items tagged by cuisine, with portions, favourites, thalis and combos that log "as parts", same-as-last-day, move and copy, quick add, and typed logging ("3 eggs, 2 rotis, dal 1 katori") parsed on the device against the person's own list. Nothing leaves the server.
-- **Workouts**: the week is built from the profile (gym, home with dumbbells, bands or bodyweight, walking, yoga, sport), with sets and reps from the goal, a Today session with a rest timer and a per-exercise log, and finished sessions recorded.
+- **Sign-up**: invitation only. Admins listed in `ADMIN_EMAILS` (server config) create one-use links, optionally e-mailed by the app; each creates a separate household the admin cannot read. Links are stored only as hashes, so a lost link is never shown again: Send again rotates the hash on the same invite and the old link stops working. Revoked invites are removed and unused expired ones purge themselves after 30 days. Landing page, browser-only demo, privacy page.
+- **Onboarding**: one question per screen in four parts (about you, training, your body, food): goal and the reason behind it, experience, training type, the weekdays you can train, home equipment as an icon grid, body stats and units, goal weight with a steady-pace estimate, activity, pace, food types (multi-select), veg and fasting days, foods to avoid, cuisines. Calorie and protein targets by Mifflin-St Jeor with hard floors (never below the resting rate or 1,200/1,500 kcal), a soft 20 percent cap with a warning up to 30 percent, and a weekly loss-trend check. Everything stays editable in Profiles. Adults only.
+- **Logging**: three meals a day and a food library of about 740 Indian (including Telugu home dishes), Canadian and eating-out items tagged by cuisine, one row per dish, on one portion standard (grams, ml, pieces, spoons or servings; no bowls), with favourites, thalis and combos that log "as parts", same-as-last-day, move and copy, quick add, and typed logging ("3 eggs, 2 rotis, dal 1 katori") parsed on the device against the person's own list. Nothing leaves the server.
+- **Workouts**: the week is built from the profile and the weekdays the person picks (gym, home with dumbbells, a kettlebell, bands or bodyweight, walking, yoga, sport), or from their own routine picked exercise by exercise, with sets and reps from the goal, form videos, a Today session with a rest timer and a per-exercise log. Rest days lower that day's calorie target automatically, never below the floor.
+- **Built-in coach**: suggestions such as the next weight and reps for a lift come from fixed rules over the person's own log and run on the device. There is no third-party AI service; nothing about a person's food, weight or training is sent anywhere to produce them.
 - **Account**: profile photo cropped on the device and stored in the database, served only to household members; name and e-mail changes (new address confirmed by link); password change that signs out other devices; signed-in devices; activity log in plain language.
 - **Admin**: a security view built from the audit log (failed sign-ins, lockouts, bad tokens and invite links by IP), the newest backup, and a households overview that shows account facts only, never anyone's data.
-- **E-mail**: branded transactional mail through the Brevo API from the app's own authenticated domain (SPF, DKIM, DMARC); links carry tokens in the fragment, never in query strings or logs.
+- **E-mail**: branded transactional mail through the Brevo API from the app's own authenticated domain (SPF, DKIM, DMARC); links carry tokens in the fragment, never in query strings or logs. A refused send is written to the audit log with the provider's status code.
 - **Identity**: the code knows no one. Names, targets and notes live in the database and are returned only to a signed-in member of the same household.
 - **Hosting**: LiteSpeed on cPanel shared hosting, HTTPS via AutoSSL, deployed from this repo with cPanel Git Version Control, data and backups above the web root.
 
@@ -108,6 +109,8 @@ Out of scope and acknowledged: the hosting provider itself (shared hosting staff
 | 12 | Typed food logging parsed on the device; new document fields allow-listed and validated server-side | A03 Injection, A08 Software and Data Integrity | done |
 | 13 | Wrong re-entered password answers 403 with its own counter, so a typo on the account page cannot end the session or lock the app | A07 Identification and Authentication Failures | done |
 | 14 | Service worker serves the page network-first; cached pages no longer outlive a deploy (icons, splash and CSP changes land on the next open) | A08 Software and Data Integrity | done |
+| 15 | Sign-up links never stored or shown twice: hash only, rotation instead of reissue, revoked and expired links removed | A07 Identification and Authentication Failures, A04 Insecure Design | done |
+| 16 | Domain move: old host answers only with a 301 to the new one and a self-clearing service worker, so installed copies cannot keep serving a stale app; mail sender re-authenticated for the new domain | A05 Security Misconfiguration | done |
 
 ## Results
 
@@ -227,14 +230,17 @@ The app shell (HTML, JS, CSS, fonts, icons, splash images) is cached for offline
 - Testing the lockout revealed its own bypass. Every control should be attacked after it is built.
 - Strict validation broke a legitimate write on day one. Allow-lists need a test against real traffic.
 - Evidence can leak too. The scan reports that proved the fixes also carried the source they scanned.
+- A domain move broke e-mail silently for five days. The sender address followed the request host, and the mail provider refuses domains it has not verified, so resets and invites failed while the app kept answering "sent" (on purpose, so the reset form cannot reveal which accounts exist). A move needs a checklist that includes mail, and a failed send needs to reach the admin, not only the log.
+- Provenance is part of the record. Two commits were pushed under a tool's default identity instead of mine. History was rewritten so every commit carries my name, and the leftover objects were reported to GitHub for removal. The author line is now checked before every push.
 
 ## How it is tested
 
 Every change is run through the same harness before it is pushed, against a copy of the real records rather than seed data:
 
 - **Three-state regression**: a fresh install, a broken half-migrated install, and a populated one upgraded from the previous major version. Each runs sign-in, logging, sync between two sessions, revision conflicts, deletes, profiles, invites and photos in headless Chrome under the live CSP (strict `script-src` and `style-src`), so an inline style that would be blocked in production fails the test.
-- **Feature tests**: onboarding (both the original five-step flow and the six-step one), typed logging (phrase by phrase, including Telugu and Hindi words and chain slang), households (move out, join with data, delete needs the owner's password), workouts (all 504 profile combinations build a valid week).
+- **Feature tests**: onboarding (every screen of the current flow, re-runs from Profiles, keep-current-targets), typed logging (phrase by phrase, including Telugu and Hindi words and chain slang), households (move out, join with data, delete needs the owner's password), workouts (all 504 profile combinations build a valid week).
 - **Data-safety checks** for anything touching stored data: after the food-library merge, every logged day's calories and protein were recomputed before and after (32 days, zero differences); backups are restored and compared field for field while the app is writing.
+- **Food-library audit** on every change to the food list: no duplicate ids or same-dish rows, every portion readable, macros that add up to the calories, no veg tag on a meat or egg dish, every folded row pointing at a visible one, and search finding a list of everyday dishes by Telugu, Hindi and English names.
 - **API smoke** on every endpoint, static files and headers.
 
 The first deploy of fix 5 rejected real writes because the test data lacked a flag that real data had. That is why the suite uses a copy of the real records.
@@ -251,7 +257,7 @@ The app has no names, targets or household rules baked in. To host your own copy
 
 ## Status
 
-v18: accounts and households on SQLite, invitation-only sign-up, branded e-mail from an authenticated domain, nightly verified backups, admin security view, six-step onboarding with safety floors, typed logging, a food library of about 750 items, workout plans built from the profile, pull to refresh. securityheaders.com F to A+. ZAP 8 alerts to 3 informational. Fourteen fixes documented above. Next on the security side: passkeys (WebAuthn), an off-server backup copy, and a GitHub Action that runs the API tests on every push.
+v19.9: accounts and households on SQLite, invitation-only sign-up with rotating links, branded e-mail from an authenticated domain, nightly verified backups, admin security view, redesigned app and onboarding with safety floors, typed logging, a food library of about 740 items on one portion standard, workout plans built from the profile and chosen training days, a built-in coach that keeps data on the device, pull to refresh. securityheaders.com F to A+. ZAP 8 alerts to 3 informational. Sixteen fixes documented above. Next on the security side: passkeys (WebAuthn), an off-server backup copy, and a GitHub Action that runs the API tests on every push.
 
 ## Author
 
