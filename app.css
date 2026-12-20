@@ -1306,3 +1306,12 @@ html[data-theme=dark] .wthero,html[data-theme=dark] .wo.sess .sesshd{background:
 .wodays button{min-height:40px;border:0;border-radius:14px;background:var(--card2);color:var(--text);font:inherit;font-size:12.5px;font-weight:600;padding:0;cursor:pointer}
 .wodays button.on{background:var(--acc);color:var(--onAcc)}
 @media (max-width:899px){ #vWorkout .wodays button{background:#1B1F27;color:#C5CEDD} #vWorkout .wodays button.on{background:#FFC928;color:#0C0F14} }
+/* v19.8.1 sign-up invites list */
+.admbtns{display:flex;gap:6px;flex-shrink:0}
+.admbtns .btn{min-height:36px;padding:6px 12px;font-size:13.5px}
+.admpast{border-top:.5px solid var(--line)}
+.admpast summary{list-style:none;cursor:pointer;padding:14px 16px;font-size:15px;font-weight:600;display:flex;justify-content:space-between;gap:8px}
+.admpast summary::-webkit-details-marker{display:none}
+.admpast summary span{font-weight:400;font-size:13px;color:var(--muted)}
+.admpast .admclear{display:block;margin:10px auto 14px;color:var(--red)}
+@media (max-width:420px){ .row.dev:has(.admbtns){flex-wrap:wrap} .row.dev .admbtns{width:100%;justify-content:flex-end} }

@@ -65,6 +65,11 @@ function mailInvite(string $to, string $name, string $byName, string $household,
   return sendMail($to, "$byName invited you to $household on " . brand('BRAND_NAME', 'Fitbitly'), "Hi $name, $byName added you", "$byName added you to the household \"$household\". Open the link to finish setting up your account and start logging meals, water, sleep and weight on your own phone. The link works for 7 days.", 'Finish setting up', appUrl() . '#invite=' . $token, "Your meals and targets are your own; $byName can see them as the household owner.");
 }
 
+function mailSignupInvite(string $to, string $name, string $byName, string $link): bool {
+  $app = brand('BRAND_NAME', 'Fitbitly'); $hi = $name !== '' ? "Hi $name, " : '';
+  return sendMail($to, "$byName invited you to $app", "{$hi}you're invited to $app", "$byName invited you to $app, an app for logging meals, water, sleep, workouts and weight, with targets set for you. Open the link on your phone to create your own account and household. It works once and expires in 14 days.", 'Create my account', $link, "Your data is your own: $byName cannot see your logs.");
+}
+
 // Brevo (https://www.brevo.com) transactional e-mail over HTTPS. Set in config.php:
 //   define('BREVO_API_KEY', 'xkeysib-...');  define('MAIL_FROM', 'noreply@yourdomain.com');   (the sender must be verified in Brevo)
 function brevoSend(string $to, string $subject, string $text, string $html, string $name, string $from, string $reply): bool {

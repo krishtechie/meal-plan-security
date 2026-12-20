@@ -19,7 +19,7 @@ $who  = (int)($_GET['who'] ?? 0);
 $tok  = $_SERVER['HTTP_X_APP_TOKEN'] ?? '';
 $now  = time();
 $method = $_SERVER['REQUEST_METHOD'];
-$ACTIONS = ['ping','member_move','join_info','join_accept','signup','login','logout','forgot','reset','verify','resend','sessions','revoke','get','put','rev','profile_put','routine_put','wkdays_put','household_put','invite','member_remove','audit','account_delete','codes','code_new','code_revoke','joincheck','photo','photo_put','photo_del','account_put','email_change','password_change','logout_all','security','households'];
+$ACTIONS = ['ping','member_move','join_info','join_accept','signup','login','logout','forgot','reset','verify','resend','sessions','revoke','get','put','rev','profile_put','routine_put','wkdays_put','household_put','invite','member_remove','audit','account_delete','codes','code_new','code_revoke','code_resend','code_clear','joincheck','photo','photo_put','photo_del','account_put','email_change','password_change','logout_all','security','households'];
 $ADMINS = defined('ADMIN_EMAILS') && is_array(ADMIN_EMAILS) ? array_map('strtolower', ADMIN_EMAILS) : [];   // app admins: hand out sign-up invites, set in config.php only
 if (!in_array($a, $ACTIONS, true)) { $a = 'unknown'; }
 if (!preg_match('/^[a-f0-9]{64}$/', $tok)) { $tok = ''; }
@@ -223,17 +223,25 @@ if ($a === 'household_put') {
   $n = cleanName($body['name'] ?? ''); if ($n === '') fail(422, 'rejected', 'Enter a household name.');
   q('UPDATE households SET name=? WHERE id=?', [$n, $hhId]); audit('ok'); ok(meOut($user));
 }
-if ($a === 'codes' || $a === 'code_new' || $a === 'code_revoke') {
+if ($a === 'codes' || $a === 'code_new' || $a === 'code_revoke' || $a === 'code_resend' || $a === 'code_clear') {
   if (!$isAdmin) fail(403, 'forbidden', 'Admin only.');
   if ($a === 'code_new') { needPost(); $note = cleanName($body['note'] ?? ''); $days = max(1, min(60, (int)($body['days'] ?? 14)));
     $c = bin2hex(random_bytes(16)); $id = substr(bin2hex(random_bytes(4)), 0, 8);
     q('INSERT INTO signup_codes(id,code_hash,note,created_by,created,expires) VALUES(?,?,?,?,?,?)', [$id, hash('sha256', $c), $note, $user['id'], $now, $now + $days * 86400]);
-    audit('ok', ['code' => $id]); $link = appUrl() . '#join=' . $c; }
-  if ($a === 'code_revoke') { needPost(); $id = (string)($body['id'] ?? ''); if (!preg_match('/^[a-f0-9]{8}$/', $id)) fail(400, 'bad_request', 'bad id'); q('UPDATE signup_codes SET revoked=1 WHERE id=? AND used_by IS NULL', [$id]); audit('ok', ['code' => $id]); }
+    audit('ok', ['code' => $id]); $link = appUrl() . '#join=' . $c;
+    if ($emailIn !== '') { $mailed = mailSignupInvite($emailIn, $note, $user['name'], $link); audit('ok', ['code' => $id, 'mail' => $mailed ? 'sent' : 'failed']); } }
+  if ($a === 'code_revoke') { needPost(); $id = (string)($body['id'] ?? ''); if (!preg_match('/^[a-f0-9]{8}$/', $id)) fail(400, 'bad_request', 'bad id'); q('DELETE FROM signup_codes WHERE id=? AND used_by IS NULL', [$id]); audit('ok', ['code' => $id]); }   // an unused invite is simply removed, so revoked ones do not pile up; the activity log keeps the record
+  if ($a === 'code_resend') { needPost(); $id = (string)($body['id'] ?? ''); if (!preg_match('/^[a-f0-9]{8}$/', $id)) fail(400, 'bad_request', 'bad id');
+    $r = row('SELECT * FROM signup_codes WHERE id=? AND used_by IS NULL AND revoked=0', [$id]); if (!$r) fail(404, 'not_found', 'That invite was already used or removed.');
+    $c = bin2hex(random_bytes(16)); q('UPDATE signup_codes SET code_hash=?, expires=? WHERE id=?', [hash('sha256', $c), $now + 14 * 86400, $id]);   // a fresh link for the same invite: the old link stops working, nothing new is added
+    audit('ok', ['code' => $id]); $link = appUrl() . '#join=' . $c; $note = $r['note'];
+    if ($emailIn !== '') { $mailed = mailSignupInvite($emailIn, $note, $user['name'], $link); } }
+  if ($a === 'code_clear') { needPost(); q('DELETE FROM signup_codes WHERE used_by IS NULL AND (revoked=1 OR expires<?)', [$now]); audit('ok'); }
+  q('DELETE FROM signup_codes WHERE used_by IS NULL AND (revoked=1 OR expires<?)', [$now - 30 * 86400]);   // unused invites that ended over 30 days ago tidy themselves away
   $list = []; foreach (rows('SELECT c.*, u.name AS uname FROM signup_codes c LEFT JOIN users u ON u.id=c.used_by ORDER BY c.created DESC LIMIT 100') as $r) {
     $list[] = ['id' => $r['id'], 'note' => $r['note'], 'created' => (int)$r['created'], 'expires' => (int)$r['expires'], 'status' => $r['used_by'] ? 'used' : ($r['revoked'] ? 'revoked' : ($r['expires'] < $now ? 'expired' : 'pending')), 'usedBy' => $r['uname'] ?? '', 'usedHh' => $r['used_hh'] ?? '', 'usedAt' => (int)($r['used_at'] ?? 0)]; }
   if ($a !== 'codes') audit('ok');
-  ok(['codes' => $list] + (isset($link) ? ['link' => $link, 'id' => $id] : []));
+  ok(['codes' => $list] + (isset($link) ? ['link' => $link, 'id' => $id, 'note' => $note ?? ''] : []) + (isset($mailed) ? ['mailed' => $mailed, 'to' => $emailIn] : []));
 }
 if ($a === 'invite') {
   needPost(); if (!$isOwner) fail(403, 'forbidden', 'Only the household owner can add members.');
