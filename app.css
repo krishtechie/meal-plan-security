@@ -1341,7 +1341,6 @@ html[data-theme=dark] .wthero,html[data-theme=dark] .wo.sess .sesshd{background:
 .wciok{background:#0C0F14;color:#fff}.wcisk{background:transparent;color:#0C0F14;box-shadow:inset 0 0 0 1.5px #0C0F14}
 .wciok:disabled{opacity:.6}
 .wcilast{font-size:13px;color:#C5CEDD;background:#1B1F27;border-radius:12px;padding:8px 12px}
-/* v20.0.1 add row: "Same as yesterday" gets its own line instead of running off the card; numbers never split from their units; water cups in even rows of five on phones */
+/* v20.0.1 add row: "Same as yesterday" gets its own line instead of running off the card; numbers never split from their units */
 .addrow{flex-wrap:wrap}.addrow .btn{min-width:0}.addrow .btn.yd{flex:1 1 100%}
 .sgh .nw{white-space:nowrap;font-weight:inherit}
-@media (max-width:560px){ .ck .ckrow .cups{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));justify-items:center;row-gap:8px} }
