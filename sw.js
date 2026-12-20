@@ -1,6 +1,6 @@
 // Offline shell cache. App files are served from cache first and refreshed in the background; api.php is always network.
-const VER = 'kl-v19q';
-const SHELL = ['./', 'index.html', 'app.css?v=116', 'app.js?v=116', 'manifest.json?v=4', 'icon-192.png?v=3', 'icon-512.png?v=3', 'apple-touch-icon.png?v=3', 'favicon.svg?v=3', 'favicon-32.png?v=3', 'icon-maskable-192.png?v=3',
+const VER = 'kl-v20a';
+const SHELL = ['./', 'index.html', 'app.css?v=117', 'app.js?v=117', 'manifest.json?v=4', 'icon-192.png?v=3', 'icon-512.png?v=3', 'apple-touch-icon.png?v=3', 'favicon.svg?v=3', 'favicon-32.png?v=3', 'icon-maskable-192.png?v=3',
   'fonts/sora-latin-600-normal.woff2', 'fonts/sora-latin-700-normal.woff2', 'fonts/manrope-latin-500-normal.woff2', 'fonts/manrope-latin-600-normal.woff2', 'fonts/manrope-latin-700-normal.woff2', 'fonts/inter-latin-wght-normal.woff2'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VER).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VER).map(k => caches.delete(k)))).then(() => self.clients.claim())); });

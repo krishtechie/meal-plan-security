@@ -1,6 +1,6 @@
 # Fitbitly Security Hardening
 
-A real web app I built and use daily: a household meal, check-in and workout planner, a small PHP API and SQLite on shared hosting, used as a hands-on security project. Version 1 worked but was written for function, not defence. This repo documents taking it from an unhardened baseline to a reasonably secure multi-household deployment, one change at a time, with evidence, and then keeping it that way while the product grew (v19.9 at the time of writing).
+A real web app I built and use daily: a household meal, check-in and workout planner, a small PHP API and SQLite on shared hosting, used as a hands-on security project. Version 1 worked but was written for function, not defence. This repo documents taking it from an unhardened baseline to a reasonably secure multi-household deployment, one change at a time, with evidence, and then keeping it that way while the product grew (v20.0 at the time of writing).
 
 Live instance: invitation only. The code is public; the people, targets and data are not.
 
@@ -257,7 +257,7 @@ The app has no names, targets or household rules baked in. To host your own copy
 
 ## Status
 
-v19.9: accounts and households on SQLite, invitation-only sign-up with rotating links, branded e-mail from an authenticated domain, nightly verified backups, admin security view, redesigned app and onboarding with safety floors, typed logging, a food library of about 740 items on one portion standard, workout plans built from the profile and chosen training days, a built-in coach that keeps data on the device, pull to refresh. securityheaders.com F to A+. ZAP 8 alerts to 3 informational. Sixteen fixes documented above. Next on the security side: passkeys (WebAuthn), an off-server backup copy, and a GitHub Action that runs the API tests on every push.
+v20.0: accounts and households on SQLite, invitation-only sign-up with rotating links, branded e-mail from an authenticated domain, nightly verified backups, admin security view, redesigned app and onboarding with safety floors, typed logging, a food library of about 740 items on one portion standard, workout plans built from the profile and chosen training days, a built-in coach that keeps data on the device, a weekly check-in that suggests a 100 kcal step only when the numbers support it and never below a safe floor (the server enforces the same limits), pull to refresh. securityheaders.com F to A+. ZAP 8 alerts to 3 informational. Sixteen fixes documented above. Next on the security side: passkeys (WebAuthn), an off-server backup copy, and a GitHub Action that runs the API tests on every push.
 
 ## Author
 

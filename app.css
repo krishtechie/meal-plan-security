@@ -1328,3 +1328,16 @@ html[data-theme=dark] .wthero,html[data-theme=dark] .wo.sess .sesshd{background:
 .admpast summary::-webkit-details-marker{display:none}
 .admpast summary span{font-weight:400;font-size:13px;color:var(--muted)}
 #ovAdm .admclear{display:block;width:calc(100% - 32px);margin:10px 16px 14px;background:transparent;color:var(--red);box-shadow:inset 0 0 0 1.5px var(--red)}
+/* v20.0 weekly check-in card on Home (Sunday to Tuesday) and the last result on Weight */
+.wci{background:#FFC928;color:#0C0F14;border-radius:24px;padding:18px;display:flex;flex-direction:column;gap:12px;margin-bottom:12px}
+.wcihd{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.wcihd b{font-size:20px;font-weight:700;letter-spacing:-.02em}.wcihd span{font-size:13px;font-weight:600;opacity:.7}
+.wcist{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.wcist div{background:rgba(12,15,20,.08);border-radius:14px;padding:8px 6px;text-align:center;display:flex;flex-direction:column;gap:2px}
+.wcist small{font-size:11px;font-weight:600;opacity:.7}.wcist b{font-size:17px;font-weight:700;letter-spacing:-.01em}.wcist em{font-style:normal;font-size:11px;font-weight:600}
+.wci p{margin:0;font-size:14.5px;line-height:1.45;color:#0C0F14}.wci p.wcisub{font-size:13px;opacity:.75}
+.wcibtn{display:grid;grid-template-columns:1fr 1fr;gap:8px}.wcibtn.one{grid-template-columns:1fr}
+.wcibtn button{min-height:46px;border:0;border-radius:23px;font:inherit;font-size:15px;font-weight:700;cursor:pointer;padding:8px 12px}
+.wciok{background:#0C0F14;color:#fff}.wcisk{background:transparent;color:#0C0F14;box-shadow:inset 0 0 0 1.5px #0C0F14}
+.wciok:disabled{opacity:.6}
+.wcilast{font-size:13px;color:#C5CEDD;background:#1B1F27;border-radius:12px;padding:8px 12px}

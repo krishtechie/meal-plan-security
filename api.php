@@ -19,7 +19,7 @@ $who  = (int)($_GET['who'] ?? 0);
 $tok  = $_SERVER['HTTP_X_APP_TOKEN'] ?? '';
 $now  = time();
 $method = $_SERVER['REQUEST_METHOD'];
-$ACTIONS = ['ping','member_move','join_info','join_accept','signup','login','logout','forgot','reset','verify','resend','sessions','revoke','get','put','rev','profile_put','routine_put','wkdays_put','household_put','invite','member_remove','audit','account_delete','codes','code_new','code_revoke','code_resend','code_clear','joincheck','photo','photo_put','photo_del','account_put','email_change','password_change','logout_all','security','households'];
+$ACTIONS = ['ping','member_move','join_info','join_accept','signup','login','logout','forgot','reset','verify','resend','sessions','revoke','get','put','rev','profile_put','routine_put','wkdays_put','target_step','household_put','invite','member_remove','audit','account_delete','codes','code_new','code_revoke','code_resend','code_clear','joincheck','photo','photo_put','photo_del','account_put','email_change','password_change','logout_all','security','households'];
 $ADMINS = defined('ADMIN_EMAILS') && is_array(ADMIN_EMAILS) ? array_map('strtolower', ADMIN_EMAILS) : [];   // app admins: hand out sign-up invites, set in config.php only
 if (!in_array($a, $ACTIONS, true)) { $a = 'unknown'; }
 if (!preg_match('/^[a-f0-9]{64}$/', $tok)) { $tok = ''; }
@@ -398,6 +398,23 @@ if ($a === 'wkdays_put') {
   q('UPDATE users SET profile=? WHERE id=?', [json_encode($prof, JSON_UNESCAPED_UNICODE), $target['id']]);
   audit('ok'); ok(meOut(row('SELECT * FROM users WHERE id=?', [$user['id']])));
 }
+// v20.0 weekly check-in: one small step to the daily calorie target, taken from carbs. Never more than 150 kcal at a time, never below the safe minimum.
+if ($a === 'target_step') {
+  needPost(); if (!$canWrite) fail(403, 'forbidden', 'You can only change your own target.');
+  $prof = json_decode($target['profile'] ?? '{}', true); if (!is_array($prof)) $prof = [];
+  $eff = array_merge(defaultProfile(), $prof);
+  $cur = (int)$eff['kcal']; $to = $body['kcal'] ?? null; $from = $body['from'] ?? null;
+  if (!is_int($to)) fail(422, 'rejected', 'bad target');
+  if (is_int($from) && $from !== $cur) fail(409, 'conflict', 'Your target changed on another device. Reload and check again.');
+  $minK = (($eff['sex'] ?? 'x') === 'f') ? 1200 : 1500;
+  if ($to === $cur || abs($to - $cur) > 150 || $to < $minK || $to > 6000) fail(422, 'rejected', 'That step is too big or too low.');
+  $d = $to - $cur;
+  $prof['kcal'] = $to;
+  $prof['carbMax'] = max(20, (int)$eff['carbMax'] + (int)(round($d / 4 / 5) * 5));
+  $prof['floor'] = max($minK, $to - 200);
+  q('UPDATE users SET profile=? WHERE id=?', [json_encode($prof, JSON_UNESCAPED_UNICODE), $target['id']]);
+  audit('ok'); ok(meOut(row('SELECT * FROM users WHERE id=?', [$user['id']])));
+}
 if ($a === 'profile_put') {
   needPost(); if (!$canWrite) fail(403, 'forbidden', 'You can only edit your own profile.');
   $p = $body['profile'] ?? null; $err = validateProfile($p); if ($err) { fail(422, 'rejected', $err); }
@@ -437,7 +454,7 @@ function validateDoc($d, int $depth = 0): ?string {
   return 'bad type';
 }
 function validateShape(array $d): ?string {
-  $allowed = ['days','log','weights','customs','wlog','vegDays','eggsVeg','seafood','allVeg','allNonVeg','manual','templates','vegPrev','gen','m3','m4','m5','m6','name','savedAt','favs','wsess'];   // wsess = finished workout sessions by date   // v17: favs = favourite food ids
+  $allowed = ['days','log','weights','customs','wlog','vegDays','eggsVeg','seafood','allVeg','allNonVeg','manual','templates','vegPrev','gen','m3','m4','m5','m6','name','savedAt','favs','wsess','wci'];   // v20.0 wci = weekly check-in answers by Sunday date   // wsess = finished workout sessions by date   // v17: favs = favourite food ids
   foreach (array_keys($d) as $k) { if (!in_array($k, $allowed, true) && !preg_match('/^m\d{1,2}$/', (string)$k)) return "unknown field $k"; }
   foreach (($d['weights'] ?? []) as $w) {
     if (!is_array($w) || !isset($w['d'], $w['w'])) return 'bad weight entry';
@@ -455,6 +472,9 @@ function validateShape(array $d): ?string {
       }
     }
   }
+  $wc = $d['wci'] ?? []; if (!is_array($wc) || count($wc) > 600) return 'too many check-ins';
+  foreach ($wc as $k => $v) { if (!preg_match('/^\d{4}-\d\d-\d\d$/', (string)$k) || !is_array($v) || count($v) > 8 || !in_array($v['a'] ?? '', ['accept', 'skip', 'seen'], true)) return 'bad check-in';
+    foreach ($v as $f => $x) { if (!in_array($f, ['a', 'k', 'from', 'to', 'cur', 'prev'], true)) return 'bad check-in field'; if ($f === 'k' && (!is_string($x) || !preg_match('/^[a-z]{1,10}$/', $x))) return 'bad check-in kind'; if (in_array($f, ['from', 'to', 'cur', 'prev'], true) && $x !== null && !is_int($x) && !is_float($x)) return 'bad check-in number'; } }
   $ws = $d['wsess'] ?? []; if (!is_array($ws) || count($ws) > 2000) return 'too many sessions'; foreach ($ws as $k => $v) { if (!preg_match('/^\d{4}-\d\d-\d\d$/', (string)$k) || !is_array($v) || !isset($v['n']) || !is_string($v['n']) || mb_strlen($v['n']) > 60) return 'bad session'; }
   $fv = $d['favs'] ?? []; if (!is_array($fv) || count($fv) > 60) return 'too many favourites'; foreach ($fv as $f) { if (!is_string($f) || !preg_match('/^[a-z0-9_]{1,40}$/', $f)) return 'bad favourite'; }
   $tp = $d['templates'] ?? [];
@@ -483,7 +503,7 @@ if ($a === 'put') {
   $err = validateDoc($body['data']) ?: validateShape($body['data']);
   if ($err) { audit('rejected', ['why' => $err]); http_response_code(422); echo json_encode(['ok' => false, 'error' => 'rejected: ' . $err]); exit; }
   // PHP decodes an empty JSON object as an empty array and would write it back as []; keep maps as maps.
-  foreach (['days', 'log', 'wlog', 'manual', 'wsess'] as $mapField) { if (isset($body['data'][$mapField]) && $body['data'][$mapField] === []) { $body['data'][$mapField] = new stdClass(); } }
+  foreach (['days', 'log', 'wlog', 'manual', 'wsess', 'wci'] as $mapField) { if (isset($body['data'][$mapField]) && $body['data'][$mapField] === []) { $body['data'][$mapField] = new stdClass(); } }
   db()->beginTransaction();
   $cur = row('SELECT rev FROM docs WHERE user_id=?', [$target['id']]); $rev = (int)($cur['rev'] ?? 0) + 1; $upd = gmdate('c');
   q('INSERT INTO docs(user_id,rev,updated,by_user,data) VALUES(?,?,?,?,?) ON CONFLICT(user_id) DO UPDATE SET rev=excluded.rev, updated=excluded.updated, by_user=excluded.by_user, data=excluded.data', [$target['id'], $rev, $upd, $user['id'], json_encode($body['data'], JSON_UNESCAPED_UNICODE)]);

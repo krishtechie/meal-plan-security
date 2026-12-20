@@ -2037,10 +2037,10 @@ async function cloudPullRun(){
 function schedulePush(who,delay=700){ if(!CLOUD.on||!CLOUD.key||isLocked()) return; CLOUD.dirty[who]=true; clearTimeout(CLOUD.timer[who]); CLOUD.timer[who]=setTimeout(()=>cloudPush(who),delay); }
 // Merge a server copy into the local one. Local wins on the same key; everything else is kept from both sides.
 // A map that arrived as a list (empty object round-tripped through the server) would silently drop every key on save; repair it.
-function fixMaps(d){ if(!d) return d; ['days','log','wlog','manual'].forEach(k=>{ if(Array.isArray(d[k])) d[k]=Object.assign({},d[k]); }); return d; }
+function fixMaps(d){ if(!d) return d; ['days','log','wlog','manual','wci'].forEach(k=>{ if(Array.isArray(d[k])) d[k]=Object.assign({},d[k]); }); return d; }
 function mergeDoc(local,server){ fixMaps(local); fixMaps(server); if(!server) return local; if((server.gen||0)>(local.gen||0)) return server;   // a server-side restore (higher generation) replaces the local copy outright
   const out=Object.assign({},server,local);
-  ['days','log','wlog','manual'].forEach(k=>{ out[k]=Object.assign({},server[k]||{},local[k]||{}); });
+  ['days','log','wlog','manual'].forEach(k=>{ out[k]=Object.assign({},server[k]||{},local[k]||{}); }); if(server.wci||local.wci) out.wci=Object.assign({},server.wci||{},local.wci||{});
   const byD={}; (server.weights||[]).forEach(w=>byD[w.d]=w); (local.weights||[]).forEach(w=>byD[w.d]=w); out.weights=Object.values(byD).sort((a,b)=>a.d<b.d?-1:1);
   const byId={}; (server.customs||[]).forEach(c=>byId[c.id]=c); (local.customs||[]).forEach(c=>byId[c.id]=c); out.customs=Object.values(byId);
   const byT={}; (server.templates||[]).forEach(t=>byT[t.id]=t); (local.templates||[]).forEach(t=>byT[t.id]=t); out.templates=Object.values(byT);
@@ -2142,6 +2142,48 @@ function ringsWire(){ document.querySelectorAll('#rings .rg').forEach(b=>b.oncli
 // v19.8: a rest day in the workout plan lowers that day's calorie target by the rest-day cut, never below the floor. No switch to remember.
 function restDayCut(){ const p=P(); if(!p.restCut||(p.wkType||'gym')==='none'||+p.wkDays===0) return 0; const td=planFor(p).days.find(d=>d.day===S.day); if(!td||td.kind!=='rest') return 0; return Math.max(0,Math.min(p.restCut,p.target.k-p.floor)); }
 function ringsRefresh(){ const el=document.getElementById('rings'); if(!el||S.view!=='plan') return; const all=dayPlan().flatMap(m=>m.items); el.innerHTML=ringsHtml(tot(all).k,P().target.k-restDayCut(),isFuture()); ringsWire(); }
+// v20.0 weekly check-in: on Sunday (shown until Tuesday if not answered) compare this week's average weight with last week's and
+// with the plan, and suggest a small calorie step (100 kcal) that the person accepts or skips. Built in, no outside service.
+// A cut is only suggested when enough food was logged to tell "eating over target" from "target too high", and never below a safe floor.
+function wciSunday(now){ const d=new Date(now||Date.now()); const back=d.getDay(); d.setDate(d.getDate()-back); return d; }   // the most recent Sunday (today if Sunday)
+function wciSafeMin(p){ const minK=(p.sex||'x')==='f'?1200:1500; const bmr=(p.age&&p.height)?bmrOf(p):0; return Math.ceil(Math.max(minK,bmr,(+p.maint||0)*0.7)/10)*10; }
+function wciCompute(p,ps,now){ const sun=wciSunday(now); const key=ymd(sun); const ago=(n)=>{ const x=new Date(sun); x.setDate(x.getDate()-n); return ymd(x); };
+  const ws=(ps.weights||[]).filter(x=>x&&x.d&&+x.w>0); const inW=(a,b)=>ws.filter(x=>x.d>=a&&x.d<=b).map(x=>+x.w); const avg=(a)=>a.reduce((s,x)=>s+x,0)/a.length;
+  const cur=inW(ago(6),key), prev=inW(ago(13),ago(7)); const tk=+p.target.k, maint=+p.maint||0, goal=p.goalType||'lose';
+  let kSum=0, kDays=0; for(let i=0;i<7;i++){ const items=[]; (ps.days[ago(i)]||[]).forEach(m=>items.push(...(m.items||[]))); if(items.length){ kSum+=tot(items).k; kDays++; } }
+  const eat=kDays?Math.round(kSum/kDays):0; const planWk=goal==='maintain'?0:Math.round((tk-maint)*7/7700*10)/10;   // kg a week the target should give
+  const r={key, cur:cur.length, prev:prev.length, eat, kDays, tk, planWk, safe:wciSafeMin(p), act:'none'};
+  if(cur.length<2||prev.length<1){ r.kind='nodata'; r.msg=`Weigh in 2 or 3 times this week, same time each morning, and next Sunday's check-in will compare the weeks.`; return r; }
+  const a=Math.round(avg(cur)*10)/10, b=Math.round(avg(prev)*10)/10, chg=Math.round((a-b)*10)/10; Object.assign(r,{a,b,chg});
+  const sg2=(v)=>(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(1); const mv=Math.abs(chg)<0.05?'held steady':`barely moved (${sg2(chg)} kg)`; const fast=chg<0&&-chg>a*0.01; const logged=kDays>=3; const over=logged&&eat>tk+150; const step=(n)=>{ r.act=n>0?'up':'down'; r.to=tk+n; };
+  if(goal==='lose'){
+    if(fast){ if(tk+100<=maint){ step(100); r.kind='fast'; r.msg=`You lost ${(-chg).toFixed(1)} kg, more than 1 percent of your weight in a week. Faster than that costs muscle, so eat a little more.`; } else { r.kind='fast'; r.msg=`You lost ${(-chg).toFixed(1)} kg this week, quicker than planned. Your target is already at maintenance, so keep it and check next week.`; } }
+    else if(chg>-0.2){ if(!logged){ r.kind='log'; r.msg=`Your weight ${mv}, but only ${kDays} day${kDays===1?' was':'s were'} logged. Log food at least 4 days this week so the check-in can tell what to change.`; }
+      else if(over){ r.kind='over'; r.msg=`Your weight ${mv}. You averaged ${eat.toLocaleString('en-CA')} kcal on ${kDays} logged days, ${(eat-tk).toLocaleString('en-CA')} over target. Keep the target and aim to hit it this week.`; }
+      else if(tk-100>=r.safe){ step(-100); r.kind='stall'; r.msg=`Your weight ${mv} while you stayed near target. A 100 kcal step down should get it moving again.`; }
+      else { r.kind='floor'; r.msg=`Your weight ${mv}, and your target is already at the safe minimum. Keep it, and add about 2,000 steps a day instead.`; } }
+    else { r.kind='ok'; r.msg=`Down ${(-chg).toFixed(1)} kg on a ${(-r.planWk).toFixed(1)} kg plan. Good, steady progress, so keep the same target.`; } }
+  else if(goal==='gain'){
+    if(chg<0.1){ if(!logged){ r.kind='log'; r.msg=`No gain this week, but only ${kDays} day${kDays===1?' was':'s were'} logged. Log food at least 4 days this week so the check-in can tell what to change.`; } else if(eat<tk-150){ r.kind='under'; r.msg=`No gain this week. You averaged ${eat.toLocaleString('en-CA')} kcal, under your target. Aim to hit the target first.`; } else if(tk+100<=maint+500){ step(100); r.kind='stall'; r.msg=`No gain while you ate near target. A 100 kcal step up should help.`; } else { r.kind='ok'; r.msg=`No gain this week. Your target is already high, so keep it and check next week.`; } }
+    else if(chg>0.5&&tk-100>=maint){ step(-100); r.kind='fast'; r.msg=`Up ${chg.toFixed(1)} kg in a week, faster than muscle can build. A 100 kcal step down keeps the gain lean.`; }
+    else { r.kind='ok'; r.msg=`Up ${chg.toFixed(1)} kg. A steady pace, so keep the same target.`; } }
+  else { if(chg>0.3&&tk-100>=r.safe&&!over){ step(-100); r.kind='drift'; r.msg=`Up ${chg.toFixed(1)} kg this week. A 100 kcal step down holds your weight.`; }
+    else if(chg<-0.3){ step(100); r.kind='drift'; r.msg=`Down ${(-chg).toFixed(1)} kg this week. A 100 kcal step up holds your weight.`; }
+    else { r.kind='ok'; r.msg=`Within ${Math.max(0.1,Math.abs(chg)).toFixed(1)} kg of last week. Keep the same target.`; } }
+  return r; }
+function wciDue(){ if(S.view!=='plan'||S.week!==0||S.day!==(new Date().getDay()+6)%7) return null; if(!canWriteWho(S.who)) return null; const p=P(); if(!p.onboarded&&!p.goalType) return null;
+  const dow=new Date().getDay(); if(dow>2) return null;   // Sunday, Monday, Tuesday
+  const ps=PS(); const r=wciCompute(p,ps); if((ps.wci||{})[r.key]) return null; if(r.kind==='nodata'&&dow!==0) return null; return r; }
+function wciHtml(){ const r=wciDue(); if(!r) return ''; const n=(v)=>Number(v).toLocaleString('en-CA'); const dt=new Date(r.key+'T12:00').toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'});
+  const sg=(v)=>(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(1);
+  const stats=r.kind==='nodata'?'':`<div class="wcist"><div><small>This week</small><b>${r.a.toFixed(1)}<em> kg</em></b></div><div><small>Last week</small><b>${r.b.toFixed(1)}<em> kg</em></b></div><div><small>Change</small><b>${sg(r.chg)}<em> kg</em></b></div><div><small>Plan</small><b>${sg(r.planWk)}<em> kg</em></b></div></div>`;
+  const btns=r.act==='none'?`<div class="wcibtn one"><button type="button" class="wciok" data-wci="seen">Got it</button></div>`:`<div class="wcibtn"><button type="button" class="wciok" data-wci="accept" data-to="${r.to}">Use ${n(r.to)} kcal</button><button type="button" class="wcisk" data-wci="skip">Keep ${n(r.tk)}</button></div>`;
+  return `<div class="wci" id="wci"><div class="wcihd"><b>Weekly check-in</b><span>${dt}</span></div>${stats}<p>${esc(r.msg)}</p>${r.act==='none'?'':`<p class="wcisub">Your daily target goes from ${n(r.tk)} to ${n(r.to)} kcal. You can change it back in Settings, Profiles.</p>`}${btns}</div>`; }
+function wciWire(){ const el=document.getElementById('wci'); if(!el) return; el.querySelectorAll('[data-wci]').forEach(b=>b.onclick=async()=>{ const r=wciDue(); if(!r) return; const ps=PS(); const rec={a:b.dataset.wci,k:r.kind,from:r.tk,cur:r.a||null,prev:r.b||null};
+    if(b.dataset.wci==='accept'){ b.disabled=true; try{ applyMe(await api('target_step',S.who,{kcal:+b.dataset.to,from:r.tk})); rec.to=+b.dataset.to; }catch(e){ b.disabled=false; toast(e.msg||'Could not save. Try again.'); return; } }
+    ps.wci=ps.wci||{}; ps.wci[r.key]=rec; save(); render(); toast(rec.a==='accept'?`Target is now ${Number(rec.to).toLocaleString('en-CA')} kcal`:rec.a==='skip'?'Target unchanged':'See you next Sunday'); }); }
+function wciLast(ps){ const m=ps.wci||{}; const ks=Object.keys(m).sort(); if(!ks.length) return ''; const k=ks[ks.length-1], x=m[k]; const dt=new Date(k+'T12:00').toLocaleDateString(undefined,{day:'numeric',month:'short'}); const n=(v)=>Number(v).toLocaleString('en-CA');
+  return `<div class="wcilast">Last check-in ${dt}: ${x.a==='accept'?`target ${n(x.from)} to ${n(x.to)} kcal`:x.a==='skip'?`kept ${n(x.from)} kcal`:'no change needed'}</div>`; }
 function todayWoHtml(){ const wo=dayWorkout(); const todayIdx=(new Date().getDay()+6)%7; const isToday=S.week===0&&S.day===todayIdx; const head=(isToday?"Today's":FULL[S.day]+"'s")+' workout';
   if(!wo.td) return '';
   const td=wo.td; const names=(td.ex||[]).map(e=>e.u?esc(e.n):nm(e.n)); const nEx=names.length;
@@ -2236,6 +2278,7 @@ function renderPlan(){
   const bar=(cls,label,val,tgt,ic,over)=>{ const pc=Math.min(100,Math.round(val/tgt*100)); return `<div class="bar ${cls}${over?' over':''}"><span class="mwrap">${mini(val,tgt,cls)}<span class="ico ${ic} tile">${ICON[ic]}</span></span><div class="bart"><div class="barl"><b>${label}</b><span>${val} / ${tgt} g</span></div><div class="bartrack"><i data-w="${pc}"></i></div></div></div>`; };
   document.getElementById('totals').innerHTML = `
     <div class="rings" id="rings">${ringsHtml(T.k,tk,fut)}</div>
+    ${wciHtml()}
     ${todayWoHtml()}
     <div class="hero">
       <div class="bars">
@@ -2245,7 +2288,7 @@ function renderPlan(){
       </div>
       <div class="pace">${fut?`Suggested plan: ${T.k} kcal, ${T.p} g protein. Adjust it on the day.`:`${status}. ${maint-T.k>0?'−':'+'}${Math.abs(maint-T.k)} kcal vs maintenance, about ${Math.abs((maint-T.k)*7/7700).toFixed(1)} kg a week at this pace.`}${restCutNow?` Rest day: the target is ${restCutNow} kcal lower.`:''}</div>
     </div>`;
-  ringsWire();
+  ringsWire(); wciWire();
   document.querySelectorAll('.bartrack i').forEach(i=>{ i.style.width=i.dataset.w+'%'; });
   renderWarnings(plan,T,tk,tp);
   renderCheckin();
@@ -2484,7 +2527,7 @@ function renderWeight(){
   renderWeightChart(ws);
   const st=document.getElementById('wtStats'); const start=P().kg;
   if(ws.length){ const last=ws[ws.length-1].w; const first=ws[0].w; const av=+avg7(ws.length-1); const goal=+P().goal||0; const chg=last-first; const span=first-goal; const prog=goal&&Math.abs(span)>=0.5?Math.min(1,Math.max(0,(first-av)/span)):null; const left=goal?Math.abs(av-goal):0;
-    st.className='wthero'; st.innerHTML=`<div class="wth1"><div><small>7-DAY AVERAGE</small><b>${av.toFixed(1)}<em> kg</em></b></div><div class="wthr">Latest ${last} kg<br><span>${chg>0?'+':chg<0?'−':''}${Math.abs(chg).toFixed(1)} kg since ${new Date(ws[0].d+'T12:00').toLocaleDateString(undefined,{day:'numeric',month:'short'})}</span></div></div>${prog!==null?`<div class="wtbar"><i></i></div><div class="wtends"><span>Start ${first}</span><span>Goal ${goal}${left>=0.1?` · ${left.toFixed(1)} kg to go`:' · reached'}</span></div>`:''}`;
+    st.className='wthero'; st.innerHTML=`<div class="wth1"><div><small>7-DAY AVERAGE</small><b>${av.toFixed(1)}<em> kg</em></b></div><div class="wthr">Latest ${last} kg<br><span>${chg>0?'+':chg<0?'−':''}${Math.abs(chg).toFixed(1)} kg since ${new Date(ws[0].d+'T12:00').toLocaleDateString(undefined,{day:'numeric',month:'short'})}</span></div></div>${prog!==null?`<div class="wtbar"><i></i></div><div class="wtends"><span>Start ${first}</span><span>Goal ${goal}${left>=0.1?` · ${left.toFixed(1)} kg to go`:' · reached'}</span></div>`:''}`; st.insertAdjacentHTML('beforeend',wciLast(ps));
     const bi=st.querySelector('.wtbar i'); if(bi) bi.style.width=Math.round(prog*100)+'%'; }
   else { st.className='kpis3'; st.innerHTML=`<div class="kpi"><div class="k">Start</div><div class="v">${start}</div><div class="t">kg at setup</div></div><div class="kpi"><div class="k">Goal</div><div class="v">${P().goal}</div><div class="t">goal</div></div><div class="kpi"><div class="k">Pace</div><div class="v">0.5</div><div class="t">kg per week</div></div>`; }
 }
@@ -3075,7 +3118,7 @@ if('serviceWorker' in navigator && /^https:/.test(location.protocol)){ window.ad
 // ===== Activity log (fix 4b): reads data/audit.log through api.php, signed in only =====
 const AU={lines:[],you:'',f:'main'};   // v16.5.6: default view hides routine reads (loaded, checked, opened); 'all' shows everything
 const AU_OUT={ok:['OK','ok'],bad_password:['Wrong password','bad'],no_key:['Not signed in','warn'],locked:['Locked out','bad'],rejected:['Data rejected','bad'],bad_body:['Bad request','warn'],too_large:['Too large','warn'],unknown_action:['Unknown request','warn'],bad_request:['Bad request','warn'],bad_token:['Session expired','warn'],pw_locked:['Password tries used up','bad'],bad_code:['Bad invite','bad'],forbidden:['Not allowed','warn'],exists:['Already exists','warn'],bad_email:['Bad e-mail','warn'],mail_failed:['E-mail failed','warn'],unverified:['E-mail not confirmed','warn'],closed:['Sign-up needs an invite','warn'],method:['Bad request','warn']};
-const AU_ACT={ping:'Opened the app',get:'Loaded data',put:'Saved changes',rev:'Checked for changes',audit:'Viewed activity log',login:'Signed in',logout:'Signed out',logout_all:'Signed out other devices',profile_put:'Saved profile',household_put:'Renamed household',invite:'Invited someone',member_move:'Moved someone out',member_remove:'Deleted a member',join_accept:'Joined a household',email_change:'Asked to change e-mail',password_change:'Changed password',photo_put:'Changed photo',photo_del:'Removed photo',account_put:'Saved account',account_delete:'Deleted account',forgot:'Asked for a reset link',reset:'Set a password',verify:'Confirmed e-mail',signup:'Created an account',code_new:'Made a sign-up invite',code_revoke:'Revoked a sign-up invite',security:'Viewed security',households:'Viewed households',sessions:'Viewed devices',revoke:'Signed out a device',unknown:'Unknown request'};
+const AU_ACT={ping:'Opened the app',target_step:'Changed calorie target',get:'Loaded data',put:'Saved changes',rev:'Checked for changes',audit:'Viewed activity log',login:'Signed in',logout:'Signed out',logout_all:'Signed out other devices',profile_put:'Saved profile',household_put:'Renamed household',invite:'Invited someone',member_move:'Moved someone out',member_remove:'Deleted a member',join_accept:'Joined a household',email_change:'Asked to change e-mail',password_change:'Changed password',photo_put:'Changed photo',photo_del:'Removed photo',account_put:'Saved account',account_delete:'Deleted account',forgot:'Asked for a reset link',reset:'Set a password',verify:'Confirmed e-mail',signup:'Created an account',code_new:'Made a sign-up invite',code_revoke:'Revoked a sign-up invite',security:'Viewed security',households:'Viewed households',sessions:'Viewed devices',revoke:'Signed out a device',unknown:'Unknown request'};
 function auDevice(ua){ ua=ua||''; if(/iPhone/.test(ua)) return 'iPhone'; if(/iPad/.test(ua)) return 'iPad'; if(/Android/.test(ua)) return 'Android'; if(/Macintosh/.test(ua)) return 'Mac'; if(/Windows/.test(ua)) return 'Windows PC'; if(/Linux|X11/.test(ua)) return 'Linux'; if(/curl|python|wget/i.test(ua)) return 'Script ('+ua.split('/')[0]+')'; if(/ZAP|nmap|nikto|sqlmap/i.test(ua)) return 'Scanner'; return ua?ua.split(' ')[0]:'Unknown device'; }
 function auKind(l){ if(l.action==='ping'||l.outcome==='bad_password'||l.outcome==='no_key'||l.outcome==='locked') return 'signin'; if(l.action==='put') return 'save'; return 'other'; }
 function auProblem(l){ return l.outcome!=='ok'&&l.outcome!=='no_key'; }
