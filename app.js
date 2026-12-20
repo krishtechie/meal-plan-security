@@ -485,7 +485,7 @@ const ALIAS = {
  h_sambar:'sambar sambhar',h_chickencurry:'chicken curry kodi kura chicken gravy',h_chickencurry200:'chicken curry big kodi kura',h_chickenfry:'chicken fry kodi vepudu chicken 65 dry',h_mandi:'mandi chicken mandi arabic rice',h_mandihalf:'mandi half plate',
  h_paneerbm:'paneer butter masala paneer gravy',h_eggfry:'egg fry guddu vepudu egg bhurji omelette',h_eggcurry:'egg curry guddu kura egg masala',
  h_tomatocurry:'tomato curry tomato kura tamata',h_tomatorasam:'tomato rasam charu tamata rasam',h_dosakayatomato:'dosakaya tomato curry cucumber',h_beerakayatomato:'beerakaya tomato berakaya ridge gourd',h_sorakaya:'sorakaya curry bottle gourd anapakaya lauki',h_sorakayatomato:'sorakaya tomato bottle gourd',
- h_bhendifry:'bhendi fry bendakaya vepudu okra bhindi',h_dondafry:'dondakaya fry ivy gourd tindora',h_potatofry:'potato fry bangaladumpa vepudu aloo fry',h_cabbagefry:'cabbage fry kosu vepudu',h_beansfry:'beans fry french beans vepudu',h_carrotfry:'carrot fry vepudu',h_vankaya:'gutti vankaya stuffed brinjal eggplant',h_bagara:'bagara baingan brinjal',h_pulusu:'pulusu tamarind gravy',
+ h_bhendifry:'bhendi fry bendakaya vepudu okra bhindi',h_bendapulusu:'bendakaya pulusu bhendi pulusu okra tamarind gravy bhindi stew',h_sorapulusu:'sorakaya pulusu bottle gourd lauki tamarind gravy',h_kakarakaya:'kakarakaya fry bitter gourd karela vepudu',h_chamadumpa:'chamadumpa vepudu arbi taro colocasia fry',h_ulavacharu:'ulava charu horse gram kulthi soup',h_gonguracurry:'gongura chicken sorrel chicken curry kodi',h_chepalapulusu:'chepala pulusu fish curry tamarind',h_kodipulao:'kodi pulao chicken pulao pulav',h_semiyaupma:'semiya upma vermicelli upma',h_dondafry:'dondakaya fry ivy gourd tindora',h_potatofry:'potato fry bangaladumpa vepudu aloo fry',h_cabbagefry:'cabbage fry kosu vepudu',h_beansfry:'beans fry french beans vepudu',h_carrotfry:'carrot fry vepudu',h_vankaya:'gutti vankaya stuffed brinjal eggplant',h_bagara:'bagara baingan brinjal',h_pulusu:'pulusu tamarind gravy',
  h_rotichutney:'roti chutney chilli garlic tamarind endu mirapakaya',h_peanutchutney:'peanut chutney palli chutney',h_allamchutney:'allam chutney ginger chutney',h_coconutchutney:'coconut chutney kobbari',h_tomatopachadi:'tomato pachadi',h_gongurapachadi:'gongura pachadi',h_avakaya:'avakaya mango pickle',h_podi:'podi kandi podi karam podi gunpowder',h_roti2:'roti phulka chapati',h_rotighee:'roti ghee chapati',
  s_tadka:'tadka curry base onion tomato ginger garlic popu talimpu oil masala base',s_tadka2:'tadka rich curry base 2 tsp oil',s_curd6:'curd perugu dahi yogurt 6% thick',s_curd3:'curd perugu dahi yogurt 3%',p_mushtom:'mushroom tomato curry puttagodugu kura',p_vegbirleft:'veg biryani leftover biriyani pulao',v_bhendi40:'bhendi fry okra bendakaya vepudu bhindi',v_sweetkalehalf:'sweet kale salad kit costco half bag shared',v_tomcurry:'tomato curry tomato kura',k_mixnuts:'mixed nuts pista walnut cashew trail',k_pista10:'pista pistachio',k_walnut10:'walnut akhrot',k_cashew10:'cashew kaju jeedipappu',k_choc80:'dark chocolate 80 lindt',k_peanut30:'peanuts palli groundnut verusenaga',
  v_carrotfry:'carrot fry carrot curry carrot poriyal gajar',v_carrot:'carrot fry carrot curry gajar',v_potatofry:'potato fry aloo fry bangaladumpa alu urulagadda',v_aloofry:'potato fry aloo fry',v_aloo:'potato curry aloo curry bangaladumpa',
@@ -549,6 +549,9 @@ const EXTRA = {
     ['h_dosakayapappu','Dosakaya pappu (yellow cucumber dal)','150 g',165,9,22,5,'v'],
     ['h_sambar','Sambar, home (dal + veg + tamarind)','200 ml',150,7,20,5,'v'],
     ['h_chickencurry','Chicken curry, home (kodi kura, bone-in, 1 tsp oil)','150 g',220,24,5,11,'n'],
+    ['h_gonguracurry','Gongura chicken (sorrel leaf chicken curry)','150 g',260,26,5,15,'n'],
+    ['h_chepalapulusu','Chepala pulusu (fish in tamarind gravy)','200 g',280,26,10,15,'n'],
+    ['h_kodipulao','Kodi pulao (chicken pulao)','300 g',520,28,60,18,'n'],
     ['h_chickencurry200','Chicken curry, home (kodi kura), big serving','200 g',295,32,7,15,'n'],
     ['h_chickenfry','Chicken fry (kodi vepudu), boneless','120 g',230,30,3,11,'n'],
     ['h_mandi','Chicken mandi (rice + chicken), restaurant','1 plate (400 g)',720,38,80,26,'tn'],
@@ -559,6 +562,7 @@ const EXTRA = {
   ],
   hyd_veg:[
     ['h_tomatocurry','Tomato curry (tomato kura) with tadka','150 g',95,2,10,6,'v'],
+    ['h_semiyaupma','Semiya upma (vermicelli upma) with veg, 1 tsp oil','200 g',260,6,45,6,'v'],
     ['h_tomatorasam','Tomato rasam','200 ml',60,2,9,2,'v'],
     ['h_dosakayatomato','Dosakaya tomato curry','150 g',90,2,10,5,'v'],
     ['h_beerakayatomato','Beerakaya (ridge gourd) tomato curry','150 g',85,2,9,5,'v'],
@@ -573,6 +577,11 @@ const EXTRA = {
     ['h_vankaya','Gutti vankaya (stuffed brinjal) curry','150 g',190,4,12,14,'v'],
     ['h_bagara','Bagara baingan','150 g',210,4,12,16,'v'],
     ['h_pulusu','Pulusu (tamarind gravy, any veg)','150 g',110,2,16,4,'v'],
+    ['h_bendapulusu','Bendakaya pulusu (okra in tamarind gravy), 1 tsp oil','200 g',150,3,18,7,'v'],
+    ['h_sorapulusu','Sorakaya pulusu (bottle gourd in tamarind gravy)','200 g',110,2,16,4,'v'],
+    ['h_kakarakaya','Kakarakaya fry (bitter gourd vepudu), 1 tsp oil','100 g',110,2,10,7,'v'],
+    ['h_chamadumpa','Chamadumpa vepudu (arbi / taro fry), 1 tsp oil','150 g',200,3,30,7,'v'],
+    ['h_ulavacharu','Ulava charu (horse gram soup)','200 ml',130,7,20,2,'v'],
   ],
   hyd_side:[
     ['h_rotichutney','Roti chutney (dry chilli, garlic, tamarind) for roti','2 tbsp (30 g)',45,1,5,2,'v'],
@@ -1054,7 +1063,20 @@ const REDIR={ ca_timsdd:['eo_dd_med',1],
  k_gy:['p_gy170',1], k_gyberries:['b_gyberries',0.75], k_whey:['p_whey',1], s_curd100:['p_curd200',0.5], s_curd150:['p_curd200',0.75], d_curdbed:['p_curd200',0.5],
   p_milk300:['d_milk',1.5], c_roti2:['c_roti1',2], pc_roti1:['c_roti1',1], c_mroti2:['c_mroti1',2], p_eggc3:['p_eggc2',1.5], f_hbanana:['f_banana',0.5], n_almonds10:['k_almonds',0.67], pc_almond10:['k_almonds',0.67],
   v_sorakaya:['h_sorakaya',1], v_carrotfry:['h_carrotfry',1.5], v_beansfry:['h_beansfry',1.5], s_avakaya:['h_avakaya',1], s_podi:['h_podi',1],
-  sn_laddu:['sw_laddu_h',1], sn_mysorepak:['sw_mysorepak',1], sn_gulab:['sw_gulab1',1] };
+  sn_laddu:['sw_laddu_h',1], sn_mysorepak:['sw_mysorepak',1], sn_gulab:['sw_gulab1',1],
+  // v19.9: one row per dish. Duplicates fold into the home-style row; their logged history still counts exactly as logged.
+  v_bhendi:['h_bhendifry',1.5], v_bhendifry:['h_bhendifry',1.5], v_bhendi40:['h_bhendifry',1], v_dondakaya:['h_dondafry',1.5], v_dondafry:['h_dondafry',1.5],
+  ca_steamedbroccoli:['v_broccoli',1], p_chk150:['c_breastcurry',1], p_chk120:['c_breastcurry',0.8], p_chkthigh:['c_thighcurry',1],
+  t_curdrice:['h_curdrice',1.5], pc_choc70:['k_choc',0.5], pc_choc80:['k_choc80',0.5], p_eggc2:['h_eggcurry',1], v_egg_fry:['h_eggfry',1],
+  d_gybed:['ca_gy0',0.571], sn_icecream:['sw_icecream',1], c_idli2:['bf_idli1',2], bs_idli1:['bf_idli1',1], ca_latte:['eo_latte',1], ni_chai:['k_chai',1],
+  b_oatsmilksmall:['b_oatsmilk',0.75], pc_om3:['pc_om2',1.5], p_paneerbm:['ni_paneerbm',0.75], bf_pesarattu1:['bs_pesarattu1',1],
+  c_dosa1:['bf_dosa1',1], b_dosa2:['b_dosa1',2], b_poha:['h_pohaplain',1], s_pulusu:['h_pulusu',1], c_puri2:['bf_puri1',2], bs_puri1:['bf_puri1',1],
+  bf_upma1:['b_upma',1], h_roti2:['c_roti1',2], cs_chapati1:['c_roti1',1], s_sambar:['h_sambar',1], sd_sambar1:['h_sambar',1],
+  t_pongal:['bf_pongal1',1.25], bs_pongal1:['bf_pongal1',1], s_tomatochutney:['sd_tomatochutney',1], v_tomato:['h_tomatocurry',0.667], v_tomcurry:['h_tomatocurry',0.667],
+  sn_trail:['n_trail30',1], t_vada:['bf_vada1',2], sn_pop1cup:['sn_popair',0.333], sn_popbutter1cup:['sn_popmw',0.125], k_cheesestick2:['k_cheesestick',2],
+  p_tofu:['h_tofucurry',0.75], v_cabbagefry:['h_cabbagefry',1.5] };
+// a redirect may point at a row that later folded too: follow it to the end so every hidden row lands on a visible one
+for(const id in REDIR){ let [t,q]=REDIR[id], n=0; while(REDIR[t]&&n++<5){ q*=REDIR[t][1]; t=REDIR[t][0]; } REDIR[id]=[t,+q.toFixed(3)]; }
 for(const id in REDIR){ if(F[id]) F[id].hidden=true; }
 // v19.3: bowls, plates and glasses are not measures. Show the weight; where none is listed, it is one serving.
 Object.values(F).forEach(it=>{ const m=(it.g||'').match(/^(\d+(?:\.\d+)?)\s*(?:small\s+|large\s+)?(?:bowls?|plates?|glass(?:es)?)\b\s*(?:\((.*)\))?\s*$/i); if(!m) return; const w=(m[2]||'').match(/^\s*(?:about\s*)?(\d+(?:\.\d+)?)\s*(g|ml)\s*$/i); it.g=w?w[1]+' '+w[2]:(+m[1]===1?'1 serving':m[1]+' servings'); });
